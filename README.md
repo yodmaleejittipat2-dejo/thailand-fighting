@@ -19,6 +19,7 @@
 - `public/` ตัวเกมทั้งหมด
 - `public/js/site.js` ซ่อนตัวละครออกจากเว็บได้
 - `public/js/dekdee.js` กับ `public/img/dekdee.*.webp` ภาพตัวละคร Dekdee (หมวดซีรีส์ตัวละคร)
+- `public/js/rian.js` กับ `public/img/rian.*.webp` ภาพตัวละคร Rian (หมวดซีรีส์ตัวละคร)
 - `public/js/web.js` ระบบห้องออนไลน์ฝั่งผู้เล่น
 - `public/js/touch.js` ปุ่มบนมือถือ
 - `netlify/functions/room.mjs` จุดนัดพบของห้องออนไลน์ เก็บข้อมูลชั่วคราวใน Netlify Blobs
