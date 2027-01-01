@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ไทยแลนด์ไฟติ้ง</title>
+<meta name="description" content="เกมต่อสู้พิกเซล 2D เล่นฟรีในเบราว์เซอร์ สู้กับคอม เพื่อนข้าง ๆ หรือเพื่อนออนไลน์ พร้อมโรงสร้างนักสู้ของตัวเอง">
+<meta name="theme-color" content="#12122e">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="ไทยแลนด์ไฟติ้ง">
+<meta property="og:description" content="เกมต่อสู้พิกเซล 2D เล่นในเบราว์เซอร์ได้เลย">
+<meta property="og:image" content="/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<style>
+@font-face{font-family:"Chakra Petch";font-weight:700;src:url(fonts/chakra-petch-thai-700-normal.woff2) format("woff2");unicode-range:U+0E00-0E7F,U+200B-200D,U+25CC}
+@font-face{font-family:"Chakra Petch";font-weight:700;src:url(fonts/chakra-petch-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Kanit";font-weight:900;src:url(fonts/kanit-thai-900-normal.woff2) format("woff2");unicode-range:U+0E00-0E7F,U+200B-200D,U+25CC}
+@font-face{font-family:"Kanit";font-weight:900;src:url(fonts/kanit-latin-900-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{color-scheme:dark;background:#12122e;color:#fffaf0;font:700 16px/1.5 "Chakra Petch",sans-serif;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#stage{position:relative;flex:none;background:#12122e}
+#view{display:block;width:100%;height:100%;outline:none;touch-action:none}
+#deck{display:none;gap:8px 18px;flex-wrap:wrap;justify-content:center;padding:18px 16px 0;max-width:760px;font-size:15px}
+#deck b{display:inline-block;padding:1px 8px;margin-right:6px;background:#fff4dc;color:#12122e;box-shadow:0 3px 0 #f0392b}
+body.tall #deck{display:flex}
+#field{position:absolute;display:none;border:0;outline:0;background:transparent;color:#fffaf0;font:700 16px "Chakra Petch",sans-serif;text-align:center;padding:0}
+#share{position:absolute;right:10px;bottom:10px;display:none}
+/* phone buttons */
+#pad{position:fixed;inset:0;pointer-events:none;display:none;z-index:3;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--u:min(13.4vh,64px)}#pad.on{display:block}
+#pad .dial,#pad button{pointer-events:auto;touch-action:none}
+#pad .dial{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:calc(var(--u)*2.5);height:calc(var(--u)*2.5);border-radius:50%;background:rgba(18,18,46,.42);border:3px solid rgba(255,244,220,.5)}
+#pad .dial i{position:absolute;inset:29%;border-radius:50%;background:rgba(255,244,220,.72);pointer-events:none}
+#pad .keys{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:grid;gap:6px;grid-template-columns:repeat(4,var(--u));grid-auto-rows:var(--u)}
+#pad button{font:700 calc(var(--u)*.3)/1 "Chakra Petch",sans-serif;padding:0;color:#12122e;background:rgba(255,244,220,.66);border:3px solid rgba(18,18,46,.75);border-radius:12px}
+#pad .hit{background:rgba(255,210,31,.8);grid-area:3/4}#pad .kick{grid-area:3/3}#pad .hv{grid-area:1/4}#pad .blk{grid-area:3/2;background:rgba(111,228,255,.72)}#pad .dash{grid-area:3/1;background:rgba(111,228,255,.72)}#pad .thr{grid-area:1/3}#pad .k1{grid-area:2/1}#pad .k2{grid-area:2/2}#pad .k3{grid-area:2/3}#pad .ult{grid-area:2/4;background:rgba(240,57,43,.8);color:#fff;font-size:calc(var(--u)*.24)}
+#pad button.in{background:#fff;color:#12122e}#pad .pause{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:54px;height:40px;font-size:15px}
+body.touch{overscroll-behavior:none}body.touch.tall #deck{display:none}body.touch.tall{justify-content:flex-start;padding-top:max(8px,env(safe-area-inset-top))}body.touch.tall #pad{--u:min(15.5vw,72px)}body.touch.tall #pad .dial,body.touch.tall #pad .keys{bottom:max(40px,env(safe-area-inset-bottom))}body.touch.tall #pad .dial{width:30vw;height:30vw;bottom:calc(40px + var(--u)*3.6)}body.touch.tall #pad .pause{top:auto;bottom:calc(40px + var(--u)*3.6);left:auto;right:12px}
+#turn{display:none;margin:14px 16px 0;text-align:center}body.touch.tall #turn{display:block}
+/* creator */
+#maker{position:fixed;inset:0;display:none;flex-direction:column;background:#1c3aa8;color:#fffaf0;font-size:15px}
+#maker h1{font-size:22px;line-height:1.2;margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#maker h2{font-size:19px;line-height:1.3;margin:0}#maker h3{font-size:17px;margin:18px 0 8px;color:#ffe14a}#maker p{margin:0 0 10px;color:#d5dcfb}
+#maker header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#12122e;flex:none}
+#maker .msg{font-size:14px;color:#b9c6f4}
+#maker button{font:inherit;color:#12122e;background:#fff4dc;border:2px solid #12122e;padding:6px 12px;min-height:38px;cursor:pointer;box-shadow:0 3px 0 #12122e}
+#maker button:hover{background:#fff}#maker button:active{transform:translateY(2px);box-shadow:0 1px 0 #12122e}
+#maker button.on{background:#ffd21f;box-shadow:0 3px 0 #f0392b}#maker button.go{background:#ffd21f}#maker button.bad{background:#ffb5a6}#maker button.dim{opacity:.62}#maker button:disabled{opacity:.4;cursor:default}
+#maker :focus-visible{outline:3px solid #6fe4ff;outline-offset:2px}
+#maker canvas{image-rendering:pixelated;display:block}
+.ed{flex:1;display:grid;grid-template-columns:148px minmax(0,1fr) minmax(300px,400px);min-height:0}
+.ed nav{display:flex;flex-direction:column;gap:7px;padding:12px 10px;overflow-y:auto;background:#16308f}.ed nav button{text-align:left}
+.stage{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px;min-height:0}
+.stage>canvas{flex:1 1 0;min-height:140px;max-width:100%;width:auto;border:3px solid #12122e;touch-action:none;object-fit:contain}
+.stage>canvas.draw{cursor:crosshair}.stage>canvas.grab{cursor:move}
+#maker .tip{margin:0;font-size:14px;min-height:21px}
+.tools{width:100%;flex:none}
+.line,.chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 0 9px}.chips button{padding:4px 10px;min-height:34px}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 9px}#maker .strip button{flex:none;padding:0;width:66px;background:#2f58e0;color:#fff}#maker .strip button.hit{background:#c2362c}#maker .strip button.on{background:#ffd21f;color:#12122e}.strip span{display:block;font-size:13px;line-height:1.3}.strip canvas{margin:auto}
+.panel{overflow-y:auto;padding:12px 14px 40px;background:#1f2560;border-left:3px solid #12122e}
+.row{display:grid;grid-template-columns:minmax(96px,38%) minmax(0,1fr) auto;gap:8px;align-items:center;margin:0 0 8px}.row.wide{grid-template-columns:minmax(96px,30%) minmax(0,1fr)}.row output{min-width:38px;text-align:right;color:#ffe14a}
+#maker input[type=text],#maker input[type=number],#maker select{font:inherit;font-size:16px;color:#12122e;background:#fff4dc;border:2px solid #12122e;padding:5px 8px;height:38px;width:100%}#maker input[type=number]{width:66px}
+#maker input[type=range]{width:100%;height:28px;accent-color:#ffd21f}#maker input[type=checkbox]{width:22px;height:22px;accent-color:#ffd21f}
+#maker input[type=color]{width:46px;height:38px;padding:2px;border:2px solid #12122e;background:#fff4dc;cursor:pointer}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}.col{display:flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:0 0 12px}
+#maker .tile{padding:4px 2px;background:#2f58e0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:13px;line-height:1.25}#maker .tile:hover{background:#3f6cf4}#maker .tile.on{background:#ffd21f;color:#12122e}.tile canvas{max-width:100%}.tile.rand b{font-size:60px;line-height:2}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#maker .cards button{text-align:left;padding:6px 9px;line-height:1.25}.cards b{display:block}.cards small{font-size:13px;opacity:.85}
+.stat{display:flex;align-items:center;gap:8px;margin-bottom:9px}.stat>div:first-child{flex:1}.stat b{display:block;line-height:1.2}.stat small{font-size:13px;color:#b9c6f4}.pips{display:flex;gap:4px}.pips i{width:15px;height:20px;background:#3a4488;border:2px solid #12122e}.pips i.f{background:#ffd21f}#maker .sq{width:40px;padding:0;font-size:20px;line-height:1}
+.grid24{width:min(100%,312px);aspect-ratio:1;border:3px solid #12122e;margin:0 auto 10px;cursor:crosshair;touch-action:none}
+.sw{display:flex;flex-wrap:wrap;gap:4px;flex:1}#maker .sw button{width:24px;height:24px;min-height:0;padding:0;box-shadow:none}
+.list{flex:1;overflow-y:auto;padding:22px max(16px,3vw) 40px}#maker .lead{font-size:17px;max-width:62ch;color:#fff;margin-bottom:18px}
+.cardrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:14px;max-width:1240px}
+.card{position:relative;background:#1f2560;border:3px solid #12122e;padding:10px;min-height:330px}.card>canvas:first-child{width:100%;max-width:210px;margin:auto}.card .cov{position:absolute;right:10px;top:10px;width:72px;border:2px solid #12122e}.card .line{margin:8px 0 0}
+#maker .card.empty{padding:0;display:flex}#maker .card.empty button{flex:1;background:#2347c5;color:#fff;border:0;box-shadow:none;font-size:18px}.card.empty b{display:block;font-size:70px;line-height:1;color:#ffd21f}
+.ask{position:fixed;inset:0;background:rgba(12,12,40,.8);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}.ask>div{background:#1f2560;border:3px solid #12122e;border-top:8px solid #ffd21f;padding:20px;max-width:420px;max-height:92vh;overflow:auto}#maker .ask p{font-size:17px;color:#fff}.ask .big{max-width:860px;width:100%}.ask .grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));margin-top:12px}
+#maker textarea{font:700 14px/1.4 "Chakra Petch",sans-serif;color:#12122e;background:#fff4dc;border:2px solid #12122e;padding:8px;width:100%;resize:vertical;margin:8px 0;word-break:break-all}
+.stick{position:sticky;top:-12px;z-index:2;background:#1f2560;padding:12px 0 1px;margin-top:-12px}.stick .chips{margin-top:8px}.prev{width:100%;max-width:320px;margin:auto;border:2px solid #12122e}
+.tools .parts{justify-content:center;gap:6px}#maker .tools .parts button{font-size:14px;padding:3px 9px;min-height:32px}.stick .chips{gap:5px}#maker .stick .chips button{font-size:14px;padding:3px 8px;min-height:32px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:14px 0}#maker .two button{display:flex;align-items:center;gap:14px;text-align:left;padding:10px 14px;font-size:15px}.two b{display:block;font-size:20px;line-height:1.3}.two .ic{font-size:52px;width:96px;text-align:center;line-height:1}.two canvas{flex:none}
+.ask .mid{max-width:560px;width:100%}.zone{display:block;border:3px dashed #ffd21f;padding:26px 16px;text-align:center;margin:12px 0;cursor:pointer;color:#d5dcfb}.zone b{display:block;font-size:19px;color:#ffe14a}.zone:hover,.zone.over{background:#2f58e0;color:#fff}
+.vh{position:absolute;opacity:0;width:1px;height:1px}.vh:focus-visible+.zone{outline:3px solid #6fe4ff}.got{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:center;margin:12px 0}.got canvas{background:#2347c5}
+#maker details{margin:0 0 10px}#maker summary{cursor:pointer;color:#d5dcfb}
+@media(max-width:940px){#maker header{flex-wrap:wrap}.ed{display:block;overflow-y:auto}.ed nav{flex-direction:row;overflow-x:auto;padding:8px}.ed nav button{flex:none}.stage>canvas{flex:none;height:min(46vh,420px)}.panel{border-left:0;border-top:3px solid #12122e;overflow:visible}}
+@media(prefers-reduced-motion:reduce){#maker *{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="view" tabindex="0" role="application" aria-label="เกมต่อสู้ ไทยแลนด์ไฟติ้ง ใช้เมาส์คลิก หรือ W A S D กับ Enter เพื่อเลือก"></canvas>
+  <input id="field" autocomplete="off" spellcheck="false" aria-label="ช่องกรอกชื่อหรือเลขห้อง">
+  <div id="share"></div>
+</div>
+<div id="deck"><span><b>W A S D</b>เคลื่อนที่</span><span><b>คลิกซ้าย</b>โจมตี</span><span><b>คลิกขวา</b>ป้องกัน</span><span><b>Shift</b>พุ่งหลบ</span><span><b>Q</b>เตะ</span><span><b>E</b>หนัก</span><span><b>1 2 3</b>สกิล</span><span><b>4</b>ทุ่ม</span><span><b>5</b>ไม้ตาย</span></div>
+<div id="turn">หมุนจอเป็นแนวนอนจะเห็นชัดกว่า</div>
+<div id="maker"></div>
+<noscript>เกมนี้ต้องเปิดใช้ JavaScript ในเบราว์เซอร์</noscript>
+<script src="js/site.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/parts.js"></script>
+<script src="js/fighters.js"></script>
+<script src="js/art.js"></script>
+<script src="js/roster.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/stages.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/magnus.js"></script>
+<script src="js/haruki.js"></script>
+<script src="js/therook.js"></script>
+<script src="js/alion.js"></script>
+<script src="js/nutri.js"></script>
+<script src="js/phupha.js"></script>
+<script src="js/mickey.js"></script>
+<script src="js/garfild.js"></script>
+<script src="js/ak.js"></script>
+<script src="js/akvoice.js"></script>
+<script src="js/nava.js"></script>
+<script src="js/sheets.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/web.js"></script>
+<script src="js/net.js"></script>
+<script src="js/store.js"></script>
+<script src="js/maker.js"></script>
+<script src="js/main.js"></script>
+<script src="js/touch.js"></script>
+</body>
+</html>
