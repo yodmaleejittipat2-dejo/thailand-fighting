@@ -93,14 +93,19 @@ const FROST = { saw: 150, mist: 14, slow: .7 }, WIRE = { v: 21, far: 285, pull: 
 SKILL.saw = { a: 'saw', s: 15, n: 36, r: 20, d: 27, hs: 24, bs: 15, kx: 1.3, box: [0, 104, 44, 128], c: 4, vx: 3.9, keep: 1, multi: 9, cyc: 9, chip: 1, cp: .25, frost: FROST.saw, grind: 1 };
 SKILL.wire = { a: 'wire', s: 15, n: 50, r: 15, d: 0, c: 4, wire: 1 };
 SKILL.mist = { a: 'mist', s: 17, n: 4, r: 12, d: 0, c: 4, mist: 1 };
+// Poom: never swings his arms, always has something sweet in his mouth, and holds on tight
+const SUGAR = { spd: 1.12, run: 300, low: .9, crash: 120, hit: [9, 14] }, HUG = { v: 8.6, reach: 15, near: 76, tick: [5, 19, 33, 47], d: 21, out: 60, slam: 52, esc: 5 }, GUM = { v: 2.3, life: 235, y: 104, d: 30, stick: 72, glue: 240, walk: .5 }, STIFF = { v: 8.2, lean: 28, palm: 66 };
+SKILL.hug = { a: 'hug', s: 16, n: 62, r: 20, d: 0, c: 4, hug: 1 };
+SKILL.gum = { a: 'gum', s: 26, n: 4, r: 14, d: 0, c: 4, gum: 1 };
+SKILL.stiff = { a: 'stiff', s: 44, n: 7, r: 19, d: 58, hs: 24, bs: 15, kx: 6, box: [0, 76, 50, 118], c: 4, chip: 1, stiff: 1 };
 const SHADESHOT = { chair: 'bomb', drone: 'ball', ball: 'ball', pawn: 'ball', quake: 'quake', bomb: 'bomb', rookbomb: 'bomb' };
 const running = p => p.st === 'atk' && ((!!moveOf(p.id, p.mv).run && p.t >= 9) || blacking(p));
 // rest after each skill, in ticks (60 = one second): the stronger the move, the longer the wait.
 // Using one skill also holds the other two for a moment, so 1-2-3 cannot be mashed in a row.
-const REST = { shot: 100, quake: 210, bomb: 190, lunge: 190, knee: 180, rise: 180, spin: 190, flip: 190, roll: 180, tornado: 240, tele: 260, parry: 180, knight: 270, pawn: 220, castle: 320, drink: 600, takes: 260, muse: 240, sac: 230, trade: 240, wall: 420, steed: 340, saucer: 310, dare: 240, flail: 180, ego: 300, copy: 260, scan: 200, blitz: 240, trap: 300, joke: 270, bricks: 360, hurl: 390, mind: 540, rewind: 600, decoy: 360, shh: 420, boom: 270, word: 360, takraw: 300, rod: 420, fix: 420, slash: 240, needle: 340, snare: 330, saw: 270, wire: 360, mist: 450 }, HOLDOFF = 80;
+const REST = { shot: 100, quake: 210, bomb: 190, lunge: 190, knee: 180, rise: 180, spin: 190, flip: 190, roll: 180, tornado: 240, tele: 260, parry: 180, knight: 270, pawn: 220, castle: 320, drink: 600, takes: 260, muse: 240, sac: 230, trade: 240, wall: 420, steed: 340, saucer: 310, dare: 240, flail: 180, ego: 300, copy: 260, scan: 200, blitz: 240, trap: 300, joke: 270, bricks: 360, hurl: 390, mind: 540, rewind: 600, decoy: 360, shh: 420, boom: 270, word: 360, takraw: 300, rod: 420, fix: 420, hug: 480, gum: 360, stiff: 300, slash: 240, needle: 340, snare: 330, saw: 270, wire: 360, mist: 450 }, HOLDOFF = 80;
 const restOf = (id, i) => Math.round((REST[KIT[id].sk[i]] || 180) * (KIT[id].cd ?? 1));
-const SKILL_INFO = { shot: ['ยิงพลัง', 'กระสุนพุ่งตรงไปข้างหน้า'], quake: ['ทุบพื้น', 'คลื่นพื้นดิน แรงแต่ช้า'], bomb: ['ขว้างระเบิด', 'ลอยโค้ง ตกแล้วระเบิด'], lunge: ['พุ่งโจมตี', 'พุ่งเร็วเข้าประชิด'], knee: ['กระโดดเข่า', 'พุ่งลอยไปข้างหน้า'], rise: ['พุ่งขึ้นฟ้า', 'สวนคนกระโดด ช่วงต้นไม่โดนตี'], spin: ['หมุนลอยตัว', 'หมุนตีรอบตัว'], flip: ['ตีลังกาเตะ', 'เตะโค้งขึ้นสูง'], roll: ['กลิ้งชน', 'ตัวเตี้ย ลอดกระสุนได้'], tornado: ['หมุนพายุ', 'ตีต่อเนื่อง 3 ครั้ง'], tele: ['วาร์ปหลัง', 'หายตัวไปโผล่ด้านหลัง'], parry: ['ตั้งรับสวน', 'ถ้าโดนตีจะสวนทันที'], knight: ['เรียกอัศวินม้า', 'เข่าลอย แล้วอัศวินม้าพุ่งโขกซ้ำ', 1], pawn: ['ขว้างเบี้ย', 'เบี้ยกลายเป็นนักรบต่อยซ้ำ', 1], castle: ['เข้าป้อม', 'ทิ้งเรือไว้ทุบ แล้วโผล่ข้างหลัง', 1], drink: ['ซดชูกำลัง', 'ฟื้นเลือดและเร็วขึ้น ยกละ 2 ครั้ง', 1], takes: ['กินรวบ', 'สามหมัด โดนแล้วดูดเลือด', 1], muse: ['เดินคิงเล่น', 'นั่งรับดาเมจเป็นเลือด แพ้จับทุ่ม', 1], sac: ['สละเรือ', 'เสียเลือด 25 ขว้างเรือไประเบิด', 1], trade: ['แลกหมาก', 'รับหมัดแล้วสวน ขโมยเกจ แพ้จับทุ่ม', 1], wall: ['กำแพงเบี้ย', 'กันกระสุน ฟื้นเลือดจากที่กันได้', 1], steed: ['ม้าสังเวย', 'เสียเลือด 30 ม้าระเบิด แล้วคลั่งตีแรงขึ้น', 1], saucer: ['วาร์ปดาวแดง', 'จานบินพาไปโผล่ข้างหลัง โดนแล้วมึน', 1], dare: ['เข้ามาสิ', 'ท้าให้ตีแล้วสวน ดูดเลือด แพ้จับทุ่ม', 1], flail: ['มั่วแต่โดน', 'สุ่ม 1 ใน 3 ท่า เลือกเองไม่ได้', 1], ego: ['EGO ไม่ฟัง!', 'อุดหูเดินใส่ ทนได้ 1 ครั้ง แพ้จับทุ่ม', 1], copy: ['เพิ่งเคยเล่น', 'เงาแดงใช้สกิลล่าสุดของคู่แข่ง แรง 80%', 1], scan: ['สืบข้อมูล', 'โดรนสแกน หมัดถัดไปแรงขึ้น 20%', 1], blitz: ['วิ่งเงา', 'วิ่งทะลุไปฟาดจากข้างหลัง', 1], trap: ['แผนซ้อนแผน', 'วางกับดักล็อกขา มีได้ทีละอัน', 1], joke: ['มุกแป้ก', 'หัวเราะใส่ ชะงักและเสียเกจ 10%', 1], bricks: ['บล็อกถล่ม', 'บล็อก 3 ก้อนตก แล้วเป็นกำแพงกันกระสุน', 1], hurl: ['ยกมาปา', 'ปาเก้าอี้ หัวร้อนแล้วปาตู้เย็นหรือหิน', 1], mind: ['เชิดใจ', 'ฝังความคิดเงียบ ๆ เขากดสกิลแล้วจะเดินเข้ามาเอง', 1], rewind: ['ย้อนคลิป', 'กลับไปจุดเมื่อ 2 วิก่อน คืนเลือดครึ่งหนึ่ง', 1], decoy: ['หน้ากากลวง', 'ทิ้งร่างปลอมไว้ ใครตีจะระเบิด', 1], shh: ['เงียบ!', 'ลบกระสุน โดนแล้วใช้สกิลไม่ได้ชั่วคราว', 1], boom: ['วิ่งระเบิด', 'พุ่งชน อัดติดกำแพงเจ็บเพิ่ม', 1], word: ['English Time', 'เฉย ๆ HELLO เดินหน้า GO ย่อ STOP', 1], takraw: ['ลูกตะกร้อ', 'เด้งกลับมาแล้วตีซ้ำได้ ยิ่งตีซ้ำยิ่งแรง', 1], rod: ['เบ็ดตกปลา', 'เกี่ยวเข้ามา พลาดได้ปลาหรือรองเท้าเก่า', 1], fix: ['ช่างเฉพาะหน้า', 'วนทำโล่ สปริง เครื่องยิงหนังสติ๊ก', 1], slash: ['คมมีดศัลยแพทย์', 'ฟันสามจังหวะ โดนแล้วเลือดไหลต่อเนื่อง', 1], needle: ['เข็มยาสลบซุ่มโจมตี', 'พุ่งแทงให้มึน กดย่อค้างไว้จะอ้อมหลัง', 1], snare: ['ม่านพลาสติกปิดตาย', 'ม่านใสที่มองแทบไม่เห็น เดินชนแล้วล้ม', 1], saw: ['เลื่อยไฟฟ้าไร้หยดเลือด', 'บดสี่จังหวะ ทะลุการ์ดบางส่วน แล้วเดินช้า', 1], wire: ['ลวดสลิงกระชากเงา', 'ลวดบางคล้องจากระยะกลาง ดึงมาให้มึน', 1], mist: ['หมอกเย็นอำพรางกาย', 'ใครตีในหมอกโดนแทงจากข้างหลัง แพ้จับทุ่ม', 1] };
-const ULT_INFO = { rush: ['คอมโบไม่ยั้ง', 'พุ่งเข้าไปตีรัว 7 ครั้ง'], beam: ['ลำแสงยักษ์', 'ยิงลำแสงเต็มจอ'], quake: ['แผ่นดินไหว', 'ทุบพื้นสามครั้งรอบตัว'], volley: ['พายุกระสุน', 'ยิงพลังรัว 7 ลูก'], mate: ['รุกฆาต', 'เสกหมากทั้งกระดานรุมต่อย', 1], promo: ['เลื่อนขั้น', 'เบี้ยกลายเป็นควีน คอยรักษาและยิงช่วย', 1], shock: ['ช็อกทั้งกระดาน', 'กรีดร้องจนตัวแข็ง แล้วเรือยักษ์ถล่ม', 1], abduct: ['ยานแม่รุกฆาต', 'ยานแม่ดูดขึ้นฟ้า รัวหมากพลังงาน แล้วทุ่ม', 1], cage: ['มงกุฎข้าคนเดียว', 'มงกุฎยักษ์ครอบเป็นกรง แล้วระเบิด', 1], blackout: ['เลิกเก็บอาการ', 'ดับไฟ วิ่งฟันรอบทิศ แล้วต่อยหมัดเดียว', 1], tantrum: ['อย่ามาปั่น!', 'ปาทุกอย่างรอบตัว แล้วฟาดด้วยรถบัส', 1], unmask: ['ถอดหน้ากาก', 'ตัดต่อฉากให้โดนทุกมุม แล้วต่อยด้วยหน้าจริง', 1], noise: ['เงียบทั้งสนาม', 'สูดลม ตะโกน วิ่งชน แล้วตะโกนใส่หน้า', 1], rig: ['ซ่อมได้หมด!', 'เกี่ยวมาขึ้นเครื่องประกอบเอง แล้ววอลเลย์อัด', 1], room: ['ห้องเชือดปิดบัญชี', 'กันและหลบไม่ได้ เลือดต่ำกว่า 25% จบทันที', 1], cold: ['ห้องเย็นปิดบัญชีสีชาด', 'กันและหลบไม่ได้ เลือดต่ำกว่า 25% จบทันที', 1] };
+const SKILL_INFO = { hug: ['กอดรัดปีศาจ', 'พุ่งไปล็อกคอ กันไม่ได้ แต่กระโดดหรือหลบได้', 1], gum: ['ลูกโป่งหนึบ', 'โดนแล้วเท้าติดพื้น ตีให้แตกก่อนได้', 1], stiff: ['วิ่งแขนนิ่ง', 'วิ่งไปโขก กดถอยเพื่อแอ่นหลบแล้วสวน', 1], shot: ['ยิงพลัง', 'กระสุนพุ่งตรงไปข้างหน้า'], quake: ['ทุบพื้น', 'คลื่นพื้นดิน แรงแต่ช้า'], bomb: ['ขว้างระเบิด', 'ลอยโค้ง ตกแล้วระเบิด'], lunge: ['พุ่งโจมตี', 'พุ่งเร็วเข้าประชิด'], knee: ['กระโดดเข่า', 'พุ่งลอยไปข้างหน้า'], rise: ['พุ่งขึ้นฟ้า', 'สวนคนกระโดด ช่วงต้นไม่โดนตี'], spin: ['หมุนลอยตัว', 'หมุนตีรอบตัว'], flip: ['ตีลังกาเตะ', 'เตะโค้งขึ้นสูง'], roll: ['กลิ้งชน', 'ตัวเตี้ย ลอดกระสุนได้'], tornado: ['หมุนพายุ', 'ตีต่อเนื่อง 3 ครั้ง'], tele: ['วาร์ปหลัง', 'หายตัวไปโผล่ด้านหลัง'], parry: ['ตั้งรับสวน', 'ถ้าโดนตีจะสวนทันที'], knight: ['เรียกอัศวินม้า', 'เข่าลอย แล้วอัศวินม้าพุ่งโขกซ้ำ', 1], pawn: ['ขว้างเบี้ย', 'เบี้ยกลายเป็นนักรบต่อยซ้ำ', 1], castle: ['เข้าป้อม', 'ทิ้งเรือไว้ทุบ แล้วโผล่ข้างหลัง', 1], drink: ['ซดชูกำลัง', 'ฟื้นเลือดและเร็วขึ้น ยกละ 2 ครั้ง', 1], takes: ['กินรวบ', 'สามหมัด โดนแล้วดูดเลือด', 1], muse: ['เดินคิงเล่น', 'นั่งรับดาเมจเป็นเลือด แพ้จับทุ่ม', 1], sac: ['สละเรือ', 'เสียเลือด 25 ขว้างเรือไประเบิด', 1], trade: ['แลกหมาก', 'รับหมัดแล้วสวน ขโมยเกจ แพ้จับทุ่ม', 1], wall: ['กำแพงเบี้ย', 'กันกระสุน ฟื้นเลือดจากที่กันได้', 1], steed: ['ม้าสังเวย', 'เสียเลือด 30 ม้าระเบิด แล้วคลั่งตีแรงขึ้น', 1], saucer: ['วาร์ปดาวแดง', 'จานบินพาไปโผล่ข้างหลัง โดนแล้วมึน', 1], dare: ['เข้ามาสิ', 'ท้าให้ตีแล้วสวน ดูดเลือด แพ้จับทุ่ม', 1], flail: ['มั่วแต่โดน', 'สุ่ม 1 ใน 3 ท่า เลือกเองไม่ได้', 1], ego: ['EGO ไม่ฟัง!', 'อุดหูเดินใส่ ทนได้ 1 ครั้ง แพ้จับทุ่ม', 1], copy: ['เพิ่งเคยเล่น', 'เงาแดงใช้สกิลล่าสุดของคู่แข่ง แรง 80%', 1], scan: ['สืบข้อมูล', 'โดรนสแกน หมัดถัดไปแรงขึ้น 20%', 1], blitz: ['วิ่งเงา', 'วิ่งทะลุไปฟาดจากข้างหลัง', 1], trap: ['แผนซ้อนแผน', 'วางกับดักล็อกขา มีได้ทีละอัน', 1], joke: ['มุกแป้ก', 'หัวเราะใส่ ชะงักและเสียเกจ 10%', 1], bricks: ['บล็อกถล่ม', 'บล็อก 3 ก้อนตก แล้วเป็นกำแพงกันกระสุน', 1], hurl: ['ยกมาปา', 'ปาเก้าอี้ หัวร้อนแล้วปาตู้เย็นหรือหิน', 1], mind: ['เชิดใจ', 'ฝังความคิดเงียบ ๆ เขากดสกิลแล้วจะเดินเข้ามาเอง', 1], rewind: ['ย้อนคลิป', 'กลับไปจุดเมื่อ 2 วิก่อน คืนเลือดครึ่งหนึ่ง', 1], decoy: ['หน้ากากลวง', 'ทิ้งร่างปลอมไว้ ใครตีจะระเบิด', 1], shh: ['เงียบ!', 'ลบกระสุน โดนแล้วใช้สกิลไม่ได้ชั่วคราว', 1], boom: ['วิ่งระเบิด', 'พุ่งชน อัดติดกำแพงเจ็บเพิ่ม', 1], word: ['English Time', 'เฉย ๆ HELLO เดินหน้า GO ย่อ STOP', 1], takraw: ['ลูกตะกร้อ', 'เด้งกลับมาแล้วตีซ้ำได้ ยิ่งตีซ้ำยิ่งแรง', 1], rod: ['เบ็ดตกปลา', 'เกี่ยวเข้ามา พลาดได้ปลาหรือรองเท้าเก่า', 1], fix: ['ช่างเฉพาะหน้า', 'วนทำโล่ สปริง เครื่องยิงหนังสติ๊ก', 1], slash: ['คมมีดศัลยแพทย์', 'ฟันสามจังหวะ โดนแล้วเลือดไหลต่อเนื่อง', 1], needle: ['เข็มยาสลบซุ่มโจมตี', 'พุ่งแทงให้มึน กดย่อค้างไว้จะอ้อมหลัง', 1], snare: ['ม่านพลาสติกปิดตาย', 'ม่านใสที่มองแทบไม่เห็น เดินชนแล้วล้ม', 1], saw: ['เลื่อยไฟฟ้าไร้หยดเลือด', 'บดสี่จังหวะ ทะลุการ์ดบางส่วน แล้วเดินช้า', 1], wire: ['ลวดสลิงกระชากเงา', 'ลวดบางคล้องจากระยะกลาง ดึงมาให้มึน', 1], mist: ['หมอกเย็นอำพรางกาย', 'ใครตีในหมอกโดนแทงจากข้างหลัง แพ้จับทุ่ม', 1] };
+const ULT_INFO = { goo: ['หลุดคราบมนุษย์!', 'กลืนลูกอมทั้งกำ แล้วปล่อยเงาปีศาจออกมา', 1], rush: ['คอมโบไม่ยั้ง', 'พุ่งเข้าไปตีรัว 7 ครั้ง'], beam: ['ลำแสงยักษ์', 'ยิงลำแสงเต็มจอ'], quake: ['แผ่นดินไหว', 'ทุบพื้นสามครั้งรอบตัว'], volley: ['พายุกระสุน', 'ยิงพลังรัว 7 ลูก'], mate: ['รุกฆาต', 'เสกหมากทั้งกระดานรุมต่อย', 1], promo: ['เลื่อนขั้น', 'เบี้ยกลายเป็นควีน คอยรักษาและยิงช่วย', 1], shock: ['ช็อกทั้งกระดาน', 'กรีดร้องจนตัวแข็ง แล้วเรือยักษ์ถล่ม', 1], abduct: ['ยานแม่รุกฆาต', 'ยานแม่ดูดขึ้นฟ้า รัวหมากพลังงาน แล้วทุ่ม', 1], cage: ['มงกุฎข้าคนเดียว', 'มงกุฎยักษ์ครอบเป็นกรง แล้วระเบิด', 1], blackout: ['เลิกเก็บอาการ', 'ดับไฟ วิ่งฟันรอบทิศ แล้วต่อยหมัดเดียว', 1], tantrum: ['อย่ามาปั่น!', 'ปาทุกอย่างรอบตัว แล้วฟาดด้วยรถบัส', 1], unmask: ['ถอดหน้ากาก', 'ตัดต่อฉากให้โดนทุกมุม แล้วต่อยด้วยหน้าจริง', 1], noise: ['เงียบทั้งสนาม', 'สูดลม ตะโกน วิ่งชน แล้วตะโกนใส่หน้า', 1], rig: ['ซ่อมได้หมด!', 'เกี่ยวมาขึ้นเครื่องประกอบเอง แล้ววอลเลย์อัด', 1], room: ['ห้องเชือดปิดบัญชี', 'พุ่งเข้าจับหนึ่งครั้ง กัน กระโดด หรือหลบได้', 1], cold: ['ห้องเย็นปิดบัญชีสีชาด', 'พุ่งเข้าจับหนึ่งครั้ง กัน กระโดด หรือหลบได้', 1] };
 const SHOT_LOOK = { ball: 'ลูกไฟ', star: 'ดาวกระจาย', orb: 'ลูกแก้ว', wave: 'คลื่นเสี้ยว', fist: 'หมัดพลัง', bolt: 'สายฟ้า', heart: 'หัวใจ', note: 'ตัวโน้ต', card: 'ไพ่', skull: 'กะโหลก' };
 const ULT = {
   rush: { rush: 1, seq: [['jab', 7], ['kick', 8], ['jab', 6], ['heavy', 8], ['kick', 8], ['jab', 6], ['upper', 26]], d: 38, last: 118, c: 5 },
@@ -159,14 +164,19 @@ const roaring = p => p.st === 'atk' && p.mv === 'X' && !!moveOf(p.id, 'X').noise
 ULT.rig = { rig: 1, seq: [['x', 1]], d: 0, last: 0, c: 5 };
 const RIG = { cast: 30, grab: 46, build: 62, hits: [78, 88, 98, 108, 118, 128, 138], away: 146, run: 160, shoot: 182, goal: 190, end: 262, cut: 92, reach: 330 };
 const rigging = p => p.st === 'atk' && p.mv === 'X' && !!moveOf(p.id, 'X').rig;
-// he reaches them wherever they stand, hangs the room around them, and takes his time
+// one run at them, then hangs the room around them, and takes his time
 ULT.room = { room: 1, seq: [['x', 1]], d: 0, last: 0, c: 5 };
-const ROOM = { act: 18, v: 22, grab: 56, tie: 76, walk: 100, step: 16, raise: 164, swing: 172, face: 192, leap: 222, chop: 232, end: 304, cut: 104, low: .25, far: 172, near: 96, fill: .75 }; // nobody can avoid it, so it does less than other ultimates and its gauge fills a quarter slower
+const ROOM = { act: 26, v: 22, grab: 56, tie: 76, walk: 100, step: 16, raise: 164, swing: 172, face: 192, leap: 222, chop: 232, end: 304, cut: 104, low: .25, far: 172, near: 96, fill: .75 }; // can be guarded, jumped or dodged like every other ultimate
 const rooming = p => p.st === 'atk' && p.mv === 'X' && !!moveOf(p.id, 'X').room;
-// the same certainty as the other room, but this one is a freezer and they hang head down in it
+// the same run as the other room, but this one is a freezer and they hang head down in it
 ULT.cold = { cold: 1, seq: [['x', 1]], d: 0, last: 0, c: 5 };
-const COLD = { act: 18, v: 22, grab: 56, shut: 72, hang: 88, walk: 106, step: 17, show: 157, cuts: [186, 200, 214], start: 228, rev: 246, chop: 272, end: 346, cut: 104, low: .25, far: 168, near: 88, fill: .75 };
+const COLD = { act: 26, v: 22, grab: 56, shut: 72, hang: 88, walk: 106, step: 17, show: 157, cuts: [186, 200, 214], start: 228, rev: 246, chop: 272, end: 346, cut: 104, low: .25, far: 168, near: 88, fill: .75 };
 const chilling = p => p.st === 'atk' && p.mv === 'X' && !!moveOf(p.id, 'X').cold;
+// swallows the lot, and what lives inside him comes out to do the punching; his own arms still do not move
+ULT.goo = { goo: 1, seq: [['x', 1]], d: 0, last: 0, c: 5 };
+const GOO = { act: 32, grab: 48, rise: 66, hits: [80, 90, 100, 110, 120, 130, 140], blow: 150, pop: 200, end: 264, cut: 94, reach: 330 };
+const gooey = p => p.st === 'atk' && p.mv === 'X' && !!moveOf(p.id, 'X').goo;
+const hugging = p => p.st === 'atk' && p.mv !== 'X' && !!moveOf(p.id, p.mv).hug && p.seq === 1;
 const WEAPON = { heavy: { a: 'wheavy', s: 13, r: 22, d: 104, box: [14, 122, 70, 130], hs: 24 }, upper: { a: 'wupper', s: 10, r: 25, d: 92, box: [4, 72, 70, 210] } };
 const KIT = {};
 // the dodge dash: untouchable while it moves, slips through people and shots. Two charges that refill.
@@ -174,17 +184,18 @@ const DODGE = { cost: 100, max: 200, inv: 13, go: 11, end: 18, act: 13 };
 // stats 1..5 for power, speed, stamina, jump become the numbers the fight uses
 const armed = D => D.look.weapon !== 'none' || !!(D.art && D.art.p.weapon);
 // small corrections found by playing the fighters against each other thousands of times
-const TUNE = { rex: [0.05, 35], titan: [-0.01, 20], yuki: [0.03, 25], singh: [0, -5], fang: [-0.02, -10], nova: [0.02, 55], magnus: [-0.12, -65], haruki: [0.2, 55], therook: [-0.04, -5], alion: [0, -20], nutri: [-0.01, -10], phupha: [0.02, 5], mickey: [-0.03, -10], garfild: [0.05, 20], ak: [0.06, 40], nava: [-0.04, -15], dekdee: [0, -5], rian: [0.04, 10] };
+const TUNE = { poom: [0.04, 20], rex: [0.05, 35], titan: [-0.01, 20], yuki: [0.03, 25], singh: [0, -5], fang: [-0.02, -10], nova: [0.02, 55], magnus: [-0.12, -65], haruki: [0.2, 55], therook: [-0.04, -5], alion: [0, -20], nutri: [-0.01, -10], phupha: [0.02, 5], mickey: [-0.03, -10], garfild: [0.05, 20], ak: [0.06, 40], nava: [-0.04, -15], dekdee: [0, -5], rian: [0.04, 10] };
 // fun mode only: powers that were cut to keep fights fair, each with its own switch. un(p, key) asks if it is on.
 const has = (D, ...s) => D.sk.some(q => s.includes(q));
 const UNLOCKS = [
   ['nocd', 'สกิลไม่มีเวลาพัก', () => true],
-  ['ug', 'ไม้ตายกันและหลบไม่ได้', D => D.ult !== 'promo' && D.ult !== 'room' && D.ult !== 'cold'], ['queen', 'ควีนไม่หายแม้เจ้าตัวล้ม', D => D.ult === 'promo'], ['exec', 'ไม้ตายฆ่าทันทีถ้าเลือดต่ำกว่า 25%', D => D.ult === 'abduct'],
+  ['ug', 'ไม้ตายกันและหลบไม่ได้', D => D.ult !== 'promo'], ['queen', 'ควีนไม่หายแม้เจ้าตัวล้ม', D => D.ult === 'promo'], ['exec', 'ไม้ตายฆ่าทันทีถ้าเลือดต่ำกว่า 25%', D => D.ult === 'abduct'],
   ['pure', 'พลังเดิมก่อนปรับสมดุล', D => (TUNE[D.id] || [0, 0]).some(v => v < 0)], ['free', 'สกิลไม่เสียเลือดตัวเอง', D => has(D, 'sac', 'steed')], ['many', 'ยิงหรือเรียกซ้ำได้ไม่จำกัด', D => has(D, 'shot', 'pawn', 'sac', 'knight', 'scan', 'hurl')],
   ['uses', 'ซดชูกำลังได้ไม่จำกัดครั้ง', D => has(D, 'drink')], ['nocap', 'ฟื้นเลือดไม่มีเพดาน', D => has(D, 'drink', 'takes', 'muse', 'wall', 'dare')], ['grab', 'ท่ารับและท่าทนกันจับทุ่มได้', D => has(D, 'muse', 'trade', 'dare', 'ego', 'parry')],
   ['steal', 'แลกหมากขโมยเกจทั้งหมด', D => has(D, 'trade')], ['wall', 'กำแพงเบี้ยไม่พังเพราะกระสุน', D => has(D, 'wall')], ['crush', 'ม้าสังเวยทะลุการป้องกัน', D => has(D, 'steed')], ['stun', 'วาร์ปมึนได้ทุกครั้ง', D => has(D, 'saucer')],
   ['boil', 'ร่างเอาจริงไม่มีวันหมด', D => has(D, 'joke')], ['keep', 'หัวร้อนแล้วยังป้องกันได้', D => has(D, 'joke')], ['heavy', 'ปาของหนักได้โดยไม่ต้องหัวร้อน', D => has(D, 'hurl')],
   ['calm', 'โหมดเอาจริงไม่มีวันหมด', D => has(D, 'scan')], ['known', 'รู้หมดแล้ว ติดตลอดทั้งยก', D => has(D, 'scan')], ['traps', 'วางกับดักได้ไม่จำกัด ทำงานทันที', D => has(D, 'trap')],
+  ['sweet', 'น้ำตาลพุ่งทั้งยก ไม่มีน้ำตาลตก', D => has(D, 'hug')], ['grip', 'กอดรัดแล้วดิ้นไม่หลุด', D => has(D, 'hug')], ['glue', 'หมากฝรั่งติดเท้านาน 4 วินาที', D => has(D, 'gum')], ['tank', 'วิ่งแขนนิ่งไม่ชะงัก', D => has(D, 'stiff')],
   ['ouch', 'เจ็บเวอร์ได้ทุกครั้ง ไม่ต้องรอ', D => has(D, 'takraw')], ['hot', 'ลูกตะกร้อแรงสุดตั้งแต่ลูกแรก', D => has(D, 'takraw')], ['lake', 'ตกได้ปลาทุกครั้ง ฟื้นไม่จำกัด', D => has(D, 'rod')], ['shop', 'ช่างสร้างครบสามอย่างพร้อมกัน', D => has(D, 'fix')],
   ['mega', 'ตะโกนดังสุดทุกครั้ง', D => has(D, 'shh')], ['gag', 'โดนเงียบ! แล้วใช้สกิลไม่ได้ทั้งยก', D => has(D, 'shh')], ['crash', 'ชนกำแพงเจ็บสามเท่า', D => has(D, 'boom')], ['hello', 'HELLO ทะลุการป้องกัน', D => has(D, 'word')],
   ['seed', 'เชิดใจไม่หมดเวลาและไม่หลุดตอนโดนตี', D => has(D, 'mind')], ['bare', 'ร่างหน้าจริงไม่มีวันหมด', D => has(D, 'mind')], ['tape', 'ย้อนคลิปคืนเลือดครบทั้งหมด', D => has(D, 'rewind')], ['decoys', 'วางร่างปลอมได้ไม่จำกัด', D => has(D, 'decoy')],
@@ -196,7 +207,7 @@ const unlocksOf = D => UNLOCKS.filter(u => u[2](D)), un = (p, q) => !!(KIT[p.id]
 function kitOf(D, raw) {
   const [td, th] = raw ? [0, 0] : TUNE[D.id] || [0, 0];
   const [pw, sp, st, ju] = D.stats, sc = D.body.sc, big = sc > 1.06;
-  return { sc, dmg: Math.round((.85 + pw * .05 + td) * 100) / 100, walk: 1.75 + sp * .32, back: 1.5 + sp * .27, dash: 6.2 + sp * .78, hp: Math.round(820 + st * 60 + th), jump: 10.6 + ju * .36, jx: 2.6 + ju * .34, slow: sp <= 1 ? 1 : 0, wp: armed(D) ? 1 : 0, sk: D.sk.slice(), ult: D.ult, arm: big && pw >= 4 ? 1 : 0, ego: D.sk.includes('ego') ? 1 : 0, spy: D.sk.includes('scan') ? 1 : 0, hot: D.sk.includes('joke') ? 1 : 0, veil: D.sk.includes('mind') ? 1 : 0, loud: D.sk.includes('shh') ? 1 : 0, hand: D.sk.includes('fix') ? 1 : 0, fogs: D.sk.includes('mist') ? 1 : 0, mt: D.ult === 'room' ? ROOM.fill : D.ult === 'cold' ? COLD.fill : 1, mv: {} };
+  return { sc, dmg: Math.round((.85 + pw * .05 + td) * 100) / 100, walk: 1.75 + sp * .32, back: 1.5 + sp * .27, dash: 6.2 + sp * .78, hp: Math.round(820 + st * 60 + th), jump: 10.6 + ju * .36, jx: 2.6 + ju * .34, slow: sp <= 1 ? 1 : 0, wp: armed(D) ? 1 : 0, sk: D.sk.slice(), ult: D.ult, arm: big && pw >= 4 ? 1 : 0, ego: D.sk.includes('ego') ? 1 : 0, spy: D.sk.includes('scan') ? 1 : 0, hot: D.sk.includes('joke') ? 1 : 0, veil: D.sk.includes('mind') ? 1 : 0, loud: D.sk.includes('shh') ? 1 : 0, hand: D.sk.includes('fix') ? 1 : 0, candy: D.sk.includes('hug') ? 1 : 0, fogs: D.sk.includes('mist') ? 1 : 0, mt: D.ult === 'room' ? ROOM.fill : D.ult === 'cold' ? COLD.fill : 1, mv: {} };
 }
 // fun mode: a fighter's numbers multiplied by whatever the player dialled in. Never used online.
 const FUNKEYS = { hp: [.25, 5], dmg: [.25, 5], spd: [.5, 2.5], as: [.5, 2.5], jmp: [.5, 3], sc: [.5, 1.8], mt: [0, 5], cd: [0, 3] }, FUNFLAGS = ['full', 'iron', 'reg'];
@@ -213,10 +224,10 @@ function moveOf(id, mv) {
 }
 const SHOTS = { stone: { vx: 8.4, vy: 1.4, g: .07, y: 76, w: 9, h: 14, life: 90, d: 26, hs: 14, bs: 9, kx: 3, r: 4, tiny: 1 }, ball: { vx: 6.6, y: 104, w: 18, h: 18, life: 96, d: 72, hs: 19, bs: 14, kx: 5 }, quake: { vx: 6.2, y: 14, w: 20, h: 44, life: 44, d: 70, hs: 22, bs: 16, kx: 5, ko: [2, 7] }, bomb: { vx: 4.4, vy: 6.4, g: .32, y: 118, w: 14, h: 18, life: 90, d: 96, hs: 24, bs: 17, kx: 5, ko: [2.4, 8] }, pawn: { vx: 7.4, y: 98, w: 16, h: 26, life: 34, d: 40, hs: 34, bs: 16, kx: 2, calls: 'pawn' }, rookbomb: { vx: 5.6, vy: 5.2, g: .34, y: 118, w: 18, h: 30, life: 90, d: 96, hs: 26, bs: 18, kx: 3, ko: [2.2, 9], one: 1, r: 74 }, chair: { vx: 6.4, vy: 3.4, g: .24, y: 132, w: 20, h: 44, life: 90, d: 74, hs: 24, bs: 17, kx: 5, ko: [2.6, 6.4], one: 1, r: 40, big: 1 }, fridge: { vx: 6.2, vy: 3.2, g: .23, y: 146, w: 30, h: 74, life: 90, d: 98, hs: 27, bs: 21, kx: 7, ko: [3.8, 8], one: 1, r: 62, big: 1 }, rock: { vx: 5.8, vy: 3.8, g: .25, y: 146, w: 42, h: 66, life: 90, d: 98, hs: 27, bs: 21, kx: 7, ko: [3.8, 8], one: 1, r: 70, big: 1 }, drone: { vx: 4.3, y: 110, w: 17, h: 26, life: 100, d: 30, hs: 15, bs: 9, kx: 1.4, one: 1, scan: 1 }, laser: { vx: 13, y: 104, w: 34, h: 14, life: 80, d: 44, hs: 22, bs: 15, kx: 4 } };
 
-function newFighter(id, x, d) { return { id, x, y: 0, vx: 0, vy: 0, d, st: 'idle', t: 0, mv: '', hit: 0, hp: KIT[id].hp, m: 0, stun: 0, cmb: 0, cd: 0, inv: 0, pi: 0, b: '', bt: 0, df: 0, db: 0, jh: 0, arm: 0, seq: 0, wins: 0, ch: 0, dg: DODGE.max, dd: 0, ad: 0, hl: 0, uk: 0, sp: 0, rk: 0, wl: 0, rg: 0, dz: 0, wx: 0, eg: 0, ec: 0, ls: 0, nf: 0, aw: 0, tg: 0, c0: 0, c1: 0, c2: 0, ht: 0, fu: 0, dr: 0, sh: 0, gz: 0, vo: 0, mu: 0, go: 0, sl: 0, wb: 0, bl: 0, fr: 0, im: 0, bf: 0, mk: 0, lm: '', rc: 0, r0: x, r1: x, r2: x, r3: x, h0: KIT[id].hp, h1: KIT[id].hp, h2: KIT[id].hp, h3: KIT[id].hp }; }
+function newFighter(id, x, d) { return { id, x, y: 0, vx: 0, vy: 0, d, st: 'idle', t: 0, mv: '', hit: 0, hp: KIT[id].hp, m: 0, stun: 0, cmb: 0, cd: 0, inv: 0, pi: 0, b: '', bt: 0, df: 0, db: 0, jh: 0, arm: 0, seq: 0, wins: 0, ch: 0, dg: DODGE.max, dd: 0, ad: 0, hl: 0, uk: 0, sp: 0, rk: 0, wl: 0, rg: 0, dz: 0, wx: 0, eg: 0, ec: 0, ls: 0, nf: 0, aw: 0, tg: 0, c0: 0, c1: 0, c2: 0, ht: 0, fu: 0, dr: 0, sh: 0, gz: 0, sg: 0, su: 0, sd: 0, gm: 0, vo: 0, mu: 0, go: 0, sl: 0, wb: 0, bl: 0, fr: 0, im: 0, bf: 0, mk: 0, lm: '', rc: 0, r0: x, r1: x, r2: x, r3: x, h0: KIT[id].hp, h1: KIT[id].hp, h2: KIT[id].hp, h3: KIT[id].hp }; }
 function newMatch(a, b, o = {}) { return { f: 0, seed: o.seed || 1, ph: 'intro', pt: 0, tm: ROUND_T, rd: 1, hs: 0, sf: 0, sfo: 0, train: !!o.train, best: o.best || 2, win: -1, p: [newFighter(a, 385, 1), newFighter(b, 615, -1)], pr: [], sm: [] }; }
 const cloneState = S => ({ ...S, p: [{ ...S.p[0] }, { ...S.p[1] }], pr: S.pr.map(q => ({ ...q })), sm: S.sm.map(q => ({ ...q })) });
-function checksum(S) { let h = (S.f | 0) + S.sm.length * 7; for (const p of S.p) for (const v of [p.x * 16, p.y * 16, p.hp, p.m, p.t, p.stun, p.dg, p.hl, p.rg, p.wx, p.eg * 4 + p.ec, p.nf + p.aw * 3 + p.tg * 5, p.c0 + p.c1 * 3 + p.c2 * 7, p.ht + p.fu * 3, p.im + p.bf * 3 + p.mk * 5, p.r3 * 16 + p.h3, p.vo + p.mu * 3 + p.go * 5 + p.sl * 7 + p.wb * 11 + p.bl * 13 + p.fr * 17, p.dr + p.sh * 3 + p.gz * 1009]) h = (h * 31 + Math.round(v)) | 0; return h; }
+function checksum(S) { let h = (S.f | 0) + S.sm.length * 7; for (const p of S.p) for (const v of [p.x * 16, p.y * 16, p.hp, p.m, p.t, p.stun, p.dg, p.hl, p.rg, p.wx, p.eg * 4 + p.ec, p.nf + p.aw * 3 + p.tg * 5, p.c0 + p.c1 * 3 + p.c2 * 7, p.ht + p.fu * 3, p.im + p.bf * 3 + p.mk * 5, p.r3 * 16 + p.h3, p.vo + p.mu * 3 + p.go * 5 + p.sl * 7 + p.wb * 11 + p.bl * 13 + p.fr * 17, p.dr + p.sh * 3 + p.gz * 1009, p.sg * 7 + p.su * 3 + p.sd * 5 + p.gm * 11]) h = (h * 31 + Math.round(v)) | 0; return h; }
 
 const GRAV = .56, FREE = { idle: 1, walk: 1, wback: 1, crouch: 1, guard: 1, cguard: 1 };
 const set = (p, st, t = 0) => { p.st = st; p.t = t; };
@@ -282,7 +293,9 @@ function tryAct(S, p, raw, ev, lvl) {
   const ch = lvl === 1 && moveOf(p.id, mv).c === 1 ? p.ch + 1 : 0; begin(S, p, mv, ev); p.ch = ch; return true;
 }
 function control(S, p, o, raw, ev) {
-  const k = KIT[p.id], F = p.d > 0 ? IN.R : IN.L, B = p.d > 0 ? IN.L : IN.R; if (p.dg < DODGE.max) p.dg++; if (p.c0 > 0) p.c0--; if (p.c1 > 0) p.c1--; if (p.c2 > 0) p.c2--; if (k.full && p.st !== 'atk') p.m = 100; if (k.reg && S.ph === 'fight' && p.hp > 0 && S.f % 20 === 0) p.hp = Math.min(k.hp, p.hp + Math.ceil(k.hp * .008)); const fast = p.sp > 0 ? 1.3 : p.aw > 0 ? 1.2 : p.bf > 0 ? VEIL.spd : p.go > 0 ? 1.28 : 1; if (p.go > 0) p.go--; if (p.bl > 0) { if (--p.bl % BLEED.every === 0 && S.ph === 'fight' && p.hp > 1) { p.hp = Math.max(1, p.hp - BLEED.d); ev('bleed', { x: p.x, y: p.y, n: BLEED.d, w: S.p.indexOf(p) }); } if (p.bl === 0 && un(o, 'drip')) p.bl = BLEED.time; } if (p.dr > 0) p.dr--; if (p.sh > 0 && --p.sh === 0) ev('plankoff', { x: p.x, w: S.p.indexOf(p) }); if (p.mu > 0 && !un(o, 'gag') && --p.mu === 0) ev('ungag', { x: p.x, y: p.y }); if (p.im > 0 && !un(o, 'seed')) p.im--; if (k.veil) { if (p.bf > 0 && !un(p, 'bare') && --p.bf === 0) { p.mk = 0; ev('veiled', { x: p.x, y: p.y }); } if (++p.rc >= TAPE.step) { p.rc = 0; p.r3 = p.r2; p.r2 = p.r1; p.r1 = p.r0; p.r0 = p.x; p.h3 = p.h2; p.h2 = p.h1; p.h1 = p.h0; p.h0 = p.hp; } } if (p.fu > 0 && !un(p, 'boil') && --p.fu === 0) ev('cooled', { x: p.x, y: p.y }); if (p.aw > 0 && !un(p, 'calm') && --p.aw === 0) ev('calm', { x: p.x, y: p.y }); if (p.tg > 0 && !un(o, 'known')) p.tg--; if (p.sp > 0) p.sp--; const slow = p.rk > 0 ? .6 : p.sl > 0 ? .6 : p.fr > 0 ? FROST.slow : 1; if (p.fr > 0 && !un(o, 'rime')) p.fr--; if (p.sl > 0) p.sl--; if (p.rk > 0) p.rk--; if (p.rg > 0) p.rg--;
+  const k = KIT[p.id], F = p.d > 0 ? IN.R : IN.L, B = p.d > 0 ? IN.L : IN.R; if (p.dg < DODGE.max) p.dg++; if (p.c0 > 0) p.c0--; if (p.c1 > 0) p.c1--; if (p.c2 > 0) p.c2--; if (k.full && p.st !== 'atk') p.m = 100; if (k.reg && S.ph === 'fight' && p.hp > 0 && S.f % 20 === 0) p.hp = Math.min(k.hp, p.hp + Math.ceil(k.hp * .008)); const fast = (p.sd > 0 ? SUGAR.low : 1) * (p.gm > 0 ? GUM.walk : 1) * (p.sp > 0 ? 1.3 : p.aw > 0 ? 1.2 : p.bf > 0 ? VEIL.spd : p.go > 0 ? 1.28 : p.su > 0 ? SUGAR.spd : 1); if (p.go > 0) p.go--; if (p.bl > 0) { if (--p.bl % BLEED.every === 0 && S.ph === 'fight' && p.hp > 1) { p.hp = Math.max(1, p.hp - BLEED.d); ev('bleed', { x: p.x, y: p.y, n: BLEED.d, w: S.p.indexOf(p) }); } if (p.bl === 0 && un(o, 'drip')) p.bl = BLEED.time; } if (p.dr > 0) p.dr--; if (p.sh > 0 && --p.sh === 0) ev('plankoff', { x: p.x, w: S.p.indexOf(p) }); if (p.mu > 0 && !un(o, 'gag') && --p.mu === 0) ev('ungag', { x: p.x, y: p.y }); if (p.im > 0 && !un(o, 'seed')) p.im--; if (k.veil) { if (p.bf > 0 && !un(p, 'bare') && --p.bf === 0) { p.mk = 0; ev('veiled', { x: p.x, y: p.y }); } if (++p.rc >= TAPE.step) { p.rc = 0; p.r3 = p.r2; p.r2 = p.r1; p.r1 = p.r0; p.r0 = p.x; p.h3 = p.h2; p.h2 = p.h1; p.h1 = p.h0; p.h0 = p.hp; } } if (p.fu > 0 && !un(p, 'boil') && --p.fu === 0) ev('cooled', { x: p.x, y: p.y }); if (p.aw > 0 && !un(p, 'calm') && --p.aw === 0) ev('calm', { x: p.x, y: p.y }); if (p.tg > 0 && !un(o, 'known')) p.tg--; if (p.sp > 0) p.sp--; const slow = p.rk > 0 ? .6 : p.sl > 0 ? .6 : p.fr > 0 ? FROST.slow : 1; if (p.fr > 0 && !un(o, 'rime')) p.fr--; if (p.sl > 0) p.sl--; if (p.rk > 0) p.rk--; if (p.rg > 0) p.rg--;
+  if (p.su > 0 && !un(p, 'sweet') && --p.su === 0) { p.sd = SUGAR.crash; ev('crash', { x: p.x, y: p.y, w: S.p.indexOf(p) }); } else if (p.sd > 0) p.sd--;
+  if (p.gm > 0) { p.gm--; raw &= ~IN.U; if (p.bt && (p.b === 'dash' || p.b === 'hop' || p.b === 'V')) { p.bt = 0; ev('yank', { x: p.x, w: S.p.indexOf(p) }); } } // shoes glued down: no jumping, no dashing, no dodging
   if (FREE[p.st]) {
     p.cmb = 0; p.cd = 0; p.ad = 0; p.dz = 0;
     const d = o.x >= p.x ? 1 : -1; if (d !== p.d) { p.d = d; }
@@ -297,9 +310,10 @@ function control(S, p, o, raw, ev) {
     else { if (p.st !== 'idle') set(p, 'idle'); p.vx = 0; }
     return;
   }
+  if (p.st === 'held') { p.vx = 0; if (!hugging(o)) set(p, 'idle'); return; }
   if (p.st === 'hello') { p.vx = 0; if (p.t >= WORDS.wave) set(p, 'idle'); return; }
   if (p.st === 'puppet') { const gap = Math.abs(o.x - p.x); p.d = o.x >= p.x ? 1 : -1; p.vx = gap > 64 ? k.walk * .95 * p.d : 0; if (p.t >= MIND.walk) { set(p, 'idle'); p.vx = 0; } return; }
-  if (p.st === 'caged') { if (!caging(o) && !blacking(o) && !raging(o) && !filming(o) && !roaring(o) && !rigging(o) && !rooming(o) && !chilling(o)) set(p, 'idle'); return; }
+  if (p.st === 'caged') { if (!caging(o) && !blacking(o) && !raging(o) && !filming(o) && !roaring(o) && !gooey(o) && !rigging(o) && !rooming(o) && !chilling(o)) set(p, 'idle'); return; }
   if (p.st === 'netted') { p.vx *= .86; if (p.t >= p.stun) { set(p, 'idle'); p.vx = 0; p.jh = 0; } return; } // rolled up in plastic: open to everything until he is out
   if (p.st === 'float') { if (!abducting(o)) { set(p, 'fly'); p.vy = 0; } return; }
   if (p.st === 'pre') { if (p.t >= 4) { set(p, 'air'); p.vy = k.jump; p.y = .1; ev('jump', { x: p.x }); } return; }
@@ -330,6 +344,9 @@ function attack(S, p, o, raw, ev) {
   } else if (m.run) p.vx *= .82;
   if (m.trap && t === m.s) { const w = S.p.indexOf(p); if (!un(p, 'traps')) S.sm = S.sm.filter(q => !(q.w === w && q.k === 'trap')); else if (S.sm.filter(q => q.k === 'trap').length > 11) S.sm.shift(); S.sm.push({ k: 'trap', x: Math.max(WALL, Math.min(WORLD - WALL, p.x + 40 * p.d)), y: 0, d: p.d, w, t: un(p, 'traps') ? TRAP.arm : 0, h: 0, u: 0 }); ev('trapset', { x: p.x + 40 * p.d, w }); }
   if (m.takraw && t === m.s) { const w = S.p.indexOf(p); S.sm = S.sm.filter(q => !(q.k === 'ball' && q.w === w)); const n = un(p, 'hot') ? 3 : 1; S.sm.push({ k: 'ball', x: p.x + 34 * p.d, y: 124, vx: BALL.v[n - 1] * p.d, vy: 1.2, d: p.d, w, t: 0, h: 0, u: 0, z: 0, m: n }); ev('kickball', { x: p.x + 34 * p.d, y: 124, w, n }); }
+  if (m.hug) hug(S, p, o, m, ev);
+  if (m.gum && t === m.s) { const w = S.p.indexOf(p); if (!un(p, 'many')) S.sm = S.sm.filter(q => !(q.k === 'gum' && q.w === w)); S.sm.push({ k: 'gum', x: p.x + 34 * p.d, y: GUM.y, d: p.d, vx: GUM.v * p.d, w, t: 0, h: 0, u: 0 }); ev('gumblow', { x: p.x + 34 * p.d, w }); }
+  if (m.stiff) stiff(S, p, o, m, raw, ev);
   if (m.rod) rod(S, p, o, m, ev);
   if (m.needle) needle(S, p, o, m, raw, ev);
   if (m.mist && p.seq) return ambush(S, p, o, ev);
@@ -391,6 +408,7 @@ function superMove(S, p, o, m, ev) {
   if (m.movie) return movie(S, p, o, ev);
   if (m.noise) return noise_(S, p, o, ev);
   if (m.rig) return rig(S, p, o, ev);
+  if (m.goo) return goo(S, p, o, ev);
   if (m.room) return room(S, p, o, ev);
   if (m.cold) return cold(S, p, o, ev);
   if (m.promo) { p.vx = 0; if (p.t < CAST.call) p.inv = Math.max(p.inv, 2); if (p.t === CAST.call) call(S, p, 'runner', p.x + 40 * p.d, p.d, 0, ev); if (p.t >= CAST.end) set(p, 'idle'); return; }
@@ -531,8 +549,9 @@ function cold(S, p, o, ev) {
   const t = p.t, w = S.p.indexOf(p); p.vx = 0; p.inv = Math.max(p.inv, 2);
   if (t === 1) ev('gloves', { x: p.x, w }); if (t === COLD.act) ev('stalk', { x: p.x, w });
   if (t >= COLD.act && t < COLD.grab && !p.hit) {
-    const gap = Math.abs(o.x - p.x); p.d = o.x >= p.x ? 1 : -1; if (gap > 60 && t < COLD.grab - 2) p.x += Math.min(COLD.v, gap - 56) * p.d;
-    else { o.inv = 0; if (o.y > 0) { o.y = 0; o.vy = 0; } p.stun = o.hp; p.hit = strike(S, p, o, { d: 30, hs: 90, kx: .1, c: 4, sup: 1, sure: 1, keep: 1, fz: 8 }, o.x, 96, ev) || 3; p.t = COLD.grab - 1; return; }
+    const all = un(p, 'ug'); if (all || t === COLD.act) p.d = o.x >= p.x ? 1 : -1; if (t === COLD.act) p.rc = 0; const gap = (o.x - p.x) * p.d; if (gap > 60) p.x += Math.min(COLD.v, gap - 56) * p.d; else if (gap < -40) p.x += 9 * p.d; // one straight run: guard it, jump it, or slip past it
+    if (gap > -40 && gap < 84 && (all || o.y < 84)) { if (all) { o.inv = 0; o.y = 0; o.vy = 0; } p.stun = o.hp; const r = strike(S, p, o, { d: 30, hs: 90, bs: 22, kx: .1, c: 4, sup: 1, chip: 1, keep: 1, fz: 8 }, o.x, 96, ev); if (r) { p.hit = r; p.t = COLD.grab - 1; return; } }
+    if (gap < 84 && ++p.rc > 5 && !all) { p.hit = 3; p.t = COLD.grab - 1; return; } // one reach, and it is over
   }
   if (t === COLD.grab) {
     const got = p.hit === 1 && !KIT[o.id].iron && o.hp > 0; p.seq = !got ? 2 : p.stun < KIT[o.id].hp * COLD.low || un(p, 'freezer') ? 3 : 1; p.wx = p.d;
@@ -549,15 +568,16 @@ function cold(S, p, o, ev) {
     if (t === COLD.chop) { strike(S, p, o, { d: 262, kill: p.seq === 3 ? 1 : 0, ko: [8.5, 7], c: 4, sup: 1, sure: 1, fz: 26 }, o.x, 84, ev); ev('shatter', { x: x0, w, d: side }); ev('mate', { x: o.x, y: 84, w, hit: 1 }); if (o.hp > 0) o.fr = FROST.saw; }
     if (t >= COLD.end) { set(p, 'idle'); p.seq = 0; } return;
   }
-  if (p.seq === 2 && t === COLD.grab + 12 && o.hp > 0) strike(S, p, o, { d: 130, hs: 30, kx: 7, c: 4, sup: 1, sure: 1, fz: 12 }, o.x, 90, ev);
+  if (p.seq === 2 && p.hit === 1 && t === COLD.grab + 12 && o.hp > 0) strike(S, p, o, { d: 130, hs: 30, kx: 7, c: 4, sup: 1, sure: 1, fz: 12 }, o.x, 90, ev);
   if (t >= COLD.cut) { set(p, 'idle'); p.seq = 0; }
 }
 function room(S, p, o, ev) {
   const t = p.t, w = S.p.indexOf(p); p.vx = 0; p.inv = Math.max(p.inv, 2);
   if (t === 1) ev('gloves', { x: p.x, w }); if (t === ROOM.act) ev('stalk', { x: p.x, w });
   if (t >= ROOM.act && t < ROOM.grab && !p.hit) { // no range, no guard, no dodge: he simply arrives
-    const gap = Math.abs(o.x - p.x); p.d = o.x >= p.x ? 1 : -1; if (gap > 60 && t < ROOM.grab - 2) p.x += Math.min(ROOM.v, gap - 56) * p.d;
-    else { o.inv = 0; if (o.y > 0) { o.y = 0; o.vy = 0; } p.stun = o.hp; p.hit = strike(S, p, o, { d: 30, hs: 90, kx: .1, c: 4, sup: 1, sure: 1, keep: 1, fz: 8 }, o.x, 96, ev) || 3; p.t = ROOM.grab - 1; return; }
+    const all = un(p, 'ug'); if (all || t === ROOM.act) p.d = o.x >= p.x ? 1 : -1; if (t === ROOM.act) p.rc = 0; const gap = (o.x - p.x) * p.d; if (gap > 60) p.x += Math.min(ROOM.v, gap - 56) * p.d; else if (gap < -40) p.x += 9 * p.d; // one straight run: guard it, jump it, or slip past it
+    if (gap > -40 && gap < 84 && (all || o.y < 84)) { if (all) { o.inv = 0; o.y = 0; o.vy = 0; } p.stun = o.hp; const r = strike(S, p, o, { d: 30, hs: 90, bs: 22, kx: .1, c: 4, sup: 1, chip: 1, keep: 1, fz: 8 }, o.x, 96, ev); if (r) { p.hit = r; p.t = ROOM.grab - 1; return; } }
+    if (gap < 84 && ++p.rc > 5 && !all) { p.hit = 3; p.t = ROOM.grab - 1; return; } // one reach, and it is over
   }
   if (t === ROOM.grab) {
     const got = p.hit === 1 && !KIT[o.id].iron && o.hp > 0; p.seq = !got ? 2 : p.stun < KIT[o.id].hp * ROOM.low || un(p, 'butcher') ? 3 : 1; p.wx = p.d;
@@ -572,8 +592,46 @@ function room(S, p, o, ev) {
     if (t === ROOM.chop) { strike(S, p, o, { d: 225, kill: p.seq === 3 ? 1 : 0, ko: [8.5, 7], c: 4, sup: 1, sure: 1, fz: 24 }, o.x, 84, ev); ev('felled', { x: x0, w, d: side }); ev('mate', { x: o.x, y: 84, w, hit: 1 }); }
     if (t >= ROOM.end) { set(p, 'idle'); p.seq = 0; } return;
   }
-  if (p.seq === 2 && t === ROOM.grab + 12 && o.hp > 0) strike(S, p, o, { d: 130, hs: 30, kx: 7, c: 4, sup: 1, sure: 1, fz: 12 }, o.x, 90, ev); // somebody who cannot be tied up gets one plain swing
+  if (p.seq === 2 && p.hit === 1 && t === ROOM.grab + 12 && o.hp > 0) strike(S, p, o, { d: 130, hs: 30, kx: 7, c: 4, sup: 1, sure: 1, fz: 12 }, o.x, 90, ev); // somebody who cannot be tied up gets one plain swing
   if (t >= ROOM.cut) { set(p, 'idle'); p.seq = 0; }
+}
+function sweeten(S, p, n, ev) { if (p.su > 0 || p.sd > 0) return; p.sg = Math.min(100, p.sg + n); if (p.sg >= 100) { p.sg = 0; p.su = SUGAR.run; ev('sugar', { x: p.x, y: p.y, w: S.p.indexOf(p) }); } }
+// in low with both arms out. seq 0 reaching, 1 holding on, 2 caught nobody, 3 thrown away
+function hug(S, p, o, m, ev) {
+  const t = p.t, w = S.p.indexOf(p); if (t < m.s) { p.vx = 0; if (t === 2) ev('creep', { x: p.x, w }); return; } if (p.seq > 1) { p.vx *= .7; return; }
+  if (!p.seq) {
+    const gap = (o.x - p.x) * p.d; p.vx = HUG.v * p.d; if (t === m.s) ev('step', { x: p.x });
+    if (gap > -24 && gap < HUG.near && o.y <= 0 && o.hp > 0 && !(o.inv > 0) && (FREE[o.st] || o.st === 'dodge' || o.st === 'land' || o.st === 'dash' || o.st === 'puppet' || o.st === 'hello' || (o.st === 'atk' && o.mv !== 'X'))) { p.seq = 1; p.t = m.s; p.vx = 0; p.rc = 0; o.mv = ''; o.arm = 0; o.bt = 0; o.hit = 0; set(o, 'held'); ev('hugged', { x: o.x, w: 1 - w }); }
+    else if (t >= m.s + HUG.reach) { p.seq = 2; p.t = m.s + m.n; } return;
+  }
+  const u = t - m.s, room = 27 * (sc(p) + sc(o)); p.vx = 0; if (o.st !== 'held') { p.seq = 2; p.t = m.s + m.n; return; } o.vx = 0; o.d = p.d; o.x = p.x + room * p.d; if (o.x < WALL || o.x > WORLD - WALL) { o.x = Math.max(WALL, Math.min(WORLD - WALL, o.x)); p.x = o.x - room * p.d; }
+  if (o.bt && !un(p, 'grip')) { o.bt = 0; if (++p.rc >= HUG.esc) { set(o, 'back', 8); o.vx = 5 * p.d; set(p, 'back', 8); p.vx = -5 * p.d; ev('freed', { x: (p.x + o.x) / 2, w: 1 - w }); return; } ev('struggle', { x: o.x, w: 1 - w, n: p.rc }); }
+  if (u === HUG.out) { p.seq = 3; p.t = m.s + m.n; o.inv = 0; strike(S, p, o, { d: HUG.slam, ko: [6.4, 7.2], c: 4, grab: 1 }, o.x, 90, ev); return; }
+  if (HUG.tick.includes(u)) { o.inv = 0; strike(S, p, o, { d: HUG.d, hs: 60, kx: .01, c: 2, grab: 1, keep: 1, fz: 3 }, o.x, 104, ev); ev('squeeze', { x: o.x, w: 1 - w }); if (o.hp > 0 && o.st !== 'fly') { set(o, 'held'); o.vx = 0; } }
+}
+function gumStep(S, q, live, ev) { // drifts along at head height; anybody can pop it, only one of them wants to
+  const v = S.p[1 - q.w], own = S.p[q.w], u = q.t % 80, bx = [q.x - 22, q.x + 22, q.y - 22, q.y + 22]; q.t++; q.x += q.vx; q.y = GUM.y + (u < 40 ? u : 80 - u) * .5 - 10;
+  const pop = k => { q.dead = 1; ev('gumpop', { x: q.x, y: q.y, w: q.w, n: k }); }; if (q.t > GUM.life || q.x < 10 || q.x > WORLD - 10) return pop(0); if (!live) return;
+  if (swinging(v, q.x, q.y)) { v.hit = v.hit || 1; return pop(1); } for (const r of S.pr) if (r.w !== q.w && !r.dead && Math.abs(r.x - q.x) < 30 && Math.abs(r.y - q.y) < 40) { r.dead = 1; return pop(1); }
+  if (!hits(bx, hurtBox(v))) return; const r = strike(S, own, v, { d: GUM.d, hs: 17, bs: 12, kx: 1.2, c: 4, chip: 1, fz: 6 }, v.x, q.y, ev, { o: Math.sign(q.vx), k: 'gum' }); if (!r) return; pop(2); if (r === 1 && v.hp > 0) { v.gm = un(own, 'glue') ? GUM.glue : GUM.stick; v.bt = 0; ev('stuck', { x: v.x, w: 1 - q.w }); }
+}
+// seq 0 running with his arms at his sides, 1 stopped dead and bent over backwards, 2 something missed him, 3 nothing came
+function stiff(S, p, o, m, raw, ev) {
+  const t = p.t, w = S.p.indexOf(p), gap = (o.x - p.x) * p.d; if (t === 1 && !p.seq && un(p, 'tank')) p.arm = 9;
+  if (!p.seq) { if (t < m.s - 3) { p.vx = t > 5 ? STIFF.v * p.d : 0; if (t === 6) ev('stiffrun', { x: p.x, w }); if (t > 9 && raw & (p.d > 0 ? IN.L : IN.R)) { p.seq = 1; p.t = 2; p.arm = 0; ev('brake', { x: p.x, w }); return; } if (t > 6 && gap < 92) p.t = m.s - 4; } else { p.vx = t < m.s + m.n && !p.hit ? 6.4 * p.d : p.vx * .7; if (t >= m.s + m.n) p.arm = 0; } return; }
+  if (p.seq === 1) { p.vx *= .5; p.d = o.x >= p.x ? 1 : -1; if (t >= STIFF.lean) { p.seq = 3; p.t = m.s + m.n + 8; } return; } p.vx = p.seq === 2 && t < m.s + 3 ? 3.4 * p.d : p.vx * .6;
+}
+function goo(S, p, o, ev) {
+  const t = p.t, w = S.p.indexOf(p); p.vx = 0; p.inv = Math.max(p.inv, 2); const ahead = (o.x - p.x) * p.d;
+  if (t === 1) p.wx = p.d; if (t === 14) ev('gulp', { x: p.x, w }); if (t === GOO.act) ev('gooout', { x: p.x, w, d: p.d });
+  if (t >= GOO.act && t < GOO.act + 8 && !p.hit && (un(p, 'ug') || (ahead > -50 && ahead < GOO.reach && o.y < 100))) p.hit = strike(S, p, o, { d: 28, hs: 90, bs: 20, kx: .1, c: 4, sup: 1, chip: 1, keep: 1, fz: 7 }, o.x, 90, ev);
+  if (t === GOO.grab) p.seq = p.hit === 1 && !KIT[o.id].iron && o.hp > 0 ? 1 : 2;
+  if (p.seq !== 1) { if (t >= GOO.cut) { set(p, 'idle'); p.seq = 0; } return; }
+  const side = p.wx || 1, up = t < GOO.rise ? 0 : t < GOO.blow ? Math.min(20, (t - GOO.rise) * 2) : Math.min(64, 20 + (t - GOO.blow) * 1.2), hold = () => { if (o.st !== 'caged') set(o, 'caged'); o.vx = 0; o.vy = 0; o.y = up; };
+  if (t < GOO.pop) { if (t === GOO.grab) { p.r0 = Math.max(170, Math.min(WORLD - 170, p.x + side * 150)); ev('goorise', { x: p.x, w }); } o.x += (p.r0 - o.x) * .16; p.x += (Math.max(WALL, Math.min(WORLD - WALL, p.r0 - side * 150)) - p.x) * .16; hold(); p.d = side; }
+  const i = GOO.hits.indexOf(t); if (i >= 0) { ev('goohit', { x: o.x, y: o.y + 50 + i % 3 * 26, w, i, d: side }); strike(S, p, o, { d: 34, hs: 90, kx: .1, c: 4, sup: 1, keep: 1, fz: 2 }, o.x, o.y + 50 + i % 3 * 26, ev); hold(); }
+  if (t === GOO.blow) ev('bigblow', { x: o.x, w }); if (t === GOO.pop) { strike(S, p, o, { d: 300, ko: [5, 11], c: 4, sup: 1, fz: 24 }, o.x, o.y + 70, ev); ev('mate', { x: o.x, y: 130, w, hit: 1 }); }
+  if (t >= GOO.end) { set(p, 'idle'); p.seq = 0; }
 }
 function noise_(S, p, o, ev) {
   const t = p.t, w = S.p.indexOf(p); p.vx = 0; p.inv = Math.max(p.inv, 2); const ahead = (o.x - p.x) * p.d;
@@ -698,7 +756,7 @@ function call(S, p, kind, x, d, u, ev) {
 }
 function pieces(S, live, ev) {
   for (const q of S.sm) {
-    if (q.k === 'shade') { shadeStep(S, q, live, ev); continue; } if (q.k === 'trap') { trapStep(S, q, live, ev); continue; } if (q.k === 'brick') { brickStep(S, q, live, ev); continue; } if (q.k === 'decoy') { decoyStep(S, q, live, ev); continue; } if (q.k === 'ball') { ballStep(S, q, live, ev); continue; } if (q.k === 'spring' || q.k === 'sling') { gearStep(S, q, live, ev); continue; } if (q.k === 'film') { filmStep(S, q, live, ev); continue; } if (q.k === 'mist') { mistStep(S, q, live); continue; }
+    if (q.k === 'shade') { shadeStep(S, q, live, ev); continue; } if (q.k === 'trap') { trapStep(S, q, live, ev); continue; } if (q.k === 'brick') { brickStep(S, q, live, ev); continue; } if (q.k === 'decoy') { decoyStep(S, q, live, ev); continue; } if (q.k === 'gum') { gumStep(S, q, live, ev); continue; } if (q.k === 'ball') { ballStep(S, q, live, ev); continue; } if (q.k === 'spring' || q.k === 'sling') { gearStep(S, q, live, ev); continue; } if (q.k === 'film') { filmStep(S, q, live, ev); continue; } if (q.k === 'mist') { mistStep(S, q, live); continue; }
     const m = PIECE[q.k], v = S.p[1 - q.w]; q.t++;
     if (m.go && q.t > m.go[0] && q.t <= m.go[1]) q.x += m.go[2] * q.d;
     if (m.hop) { const u = q.t - m.hop[0]; q.y = u > 0 && u < m.hop[1] * 2 ? u * (m.hop[1] * 2 - u) * .22 : 0; }
@@ -746,6 +804,7 @@ function strike(S, a, v, h, x, y, ev, shot) { // h: {d,hs,bs,kx,lv,ko,chip,c}
   if (v.st === 'atk' && !held && !h.sup && !shot && moveOf(v.id, v.mv).dare) { const m = moveOf(v.id, v.mv); if (v.t >= m.s && v.t < m.s + m.n) { // grins through the blow and answers with an uppercut
     v.t = m.s + m.n; v.seq = 1; v.inv = 20; v.d = a.x >= v.x ? 1 : -1; ev('dare', { x, y, w }); a.inv = 0; if (a.st === 'dodge') set(a, 'idle'); if (strike(S, v, a, { d: m.dare, hs: 26, kx: 4, ko: [1.9, 9.6], c: 4 }, a.x, 110, ev, { o: v.d }) === 1) heal(S, v, m.sip, ev, DARECAP); S.hs = 14; return 2; } }
   if (KIT[v.id].fogs && !shot && !h.sup && !h.grab && h.d > 0 && (FREE[v.st] || v.st === 'block' || v.st === 'cblock' || v.st === 'dash' || v.st === 'land' || (v.st === 'atk' && v.mv !== 'X' && !v.hit)) && v.y <= 0) { const q = mistOf(S, v); if (q && Math.abs(a.x - q.x) < MIST.r + 40) { if (!un(v, 'fog')) q.h = q.t; set(v, 'atk', MIST.t0); v.mv = 'S' + KIT[v.id].sk.indexOf('mist'); v.seq = 1; v.hit = 0; v.arm = 0; v.vx = 0; v.inv = 20; S.hs = 8; v.m = Math.min(100, v.m + 5); ev('vanish', { x: v.x, y: v.y, w }); return 0; } }
+  if (v.st === 'atk' && v.mv !== 'X' && !held && !h.sup && !shot && moveOf(v.id, v.mv).stiff && v.seq === 1) { const m = moveOf(v.id, v.mv); v.seq = 2; v.t = m.s - 4; v.inv = 12; v.d = a.x >= v.x ? 1 : -1; v.m = Math.min(100, v.m + 5); S.hs = 9; ev('lean', { x: v.x, y: v.y, w }); return 2; } // bends out of the way of one blow, then comes back with both hands
   if (guard) {
     set(v, raw & IN.D ? 'cblock' : 'block'); v.stun = h.bs || 12; push(h.ram ? 2 : (h.kx || 4) * 1.1); if (h.frost) v.fr = Math.max(v.fr, 60); if (h.chip || shot) v.hp = Math.max(1, v.hp - Math.round(h.d * (h.cp || .1)));
     learn(S, v, SPY.guard, ev); if (!h.sup) heat(S, a, HEAT.blocked, ev); S.hs = 6; a.m = Math.min(100, a.m + 3); v.m = Math.min(100, v.m + 3); ev('block', { x, y, w }); return 2;
@@ -764,6 +823,7 @@ function strike(S, a, v, h, x, y, ev, shot) { // h: {d,hs,bs,kx,lv,ko,chip,c}
   if (h.drain) heal(S, a, dmg * h.drain, ev); if (h.bleed && v.hp > 0) { if (!v.bl) ev('cutopen', { x: v.x, y: v.y, w }); v.bl = BLEED.time; } if (h.frost && v.hp > 0) { if (v.fr < 20) ev('rimed', { x: v.x, y: v.y, w }); v.fr = Math.max(v.fr, h.frost); }
   if (!h.sup) a.m = Math.min(100, a.m + (h.c >= 3 ? 11 : 7) * (KIT[a.id].mt ?? 1)); v.m = Math.min(100, v.m + 5 * (KIT[v.id].mt ?? 1));
   const dead = v.hp <= 0; if (!dead && !h.sup) heat(S, v, HEAT.hit, ev); if (v.tg > 0 && KIT[a.id].spy && !h.sup && !un(a, 'known')) { v.tg = 0; ev('used', { x: v.x, y: v.y }); }
+  if (KIT[a.id].candy && !dead && !h.sup) sweeten(S, a, SUGAR.hit[h.c >= 3 ? 1 : 0], ev);
   if (KIT[a.id].spy && !dead && !h.sup) learn(S, a, SPY.hit, ev);
   if (KIT[a.id].ego && !dead && a.eg < EGOUP && ++a.ec >= EGOHITS) pride(S, a, 1, ev);
   if (KIT[v.id].ego && (h.ko || dead)) { if (v.eg) pride(S, v, -EGOUP, ev); v.ec = 0; }
@@ -777,7 +837,7 @@ function strike(S, a, v, h, x, y, ev, shot) { // h: {d,hs,bs,kx,lv,ko,chip,c}
 function checkHit(S, p, o, ev) {
   if (p.st !== 'atk') return;
   let m = moveOf(p.id, p.mv), t = p.t, last = 0;
-  if (p.mv === 'X' && (m.promo || m.abduct || m.cage || m.blackout || m.tantrum || m.movie || m.noise || m.rig || m.room || m.cold)) return; if (m.run && p.seq !== 1) return; if (m.var) m = { ...m, ...m.var[p.seq] };
+  if (p.mv === 'X' && (m.promo || m.abduct || m.cage || m.blackout || m.tantrum || m.movie || m.noise || m.goo || m.rig || m.room || m.cold)) return; if (m.run && p.seq !== 1) return; if (m.stiff) { if (p.seq & 1) return; if (p.seq === 2) m = { ...m, d: STIFF.palm, ko: [5, 5.8], box: [0, 98, 40, 124] }; } if (m.var) m = { ...m, ...m.var[p.seq] };
   if (p.mv === 'X' && m.shock) { if (p.hit || p.seq || t < SHOCK.hit || t > SHOCK.hit + 6) return; m = { d: 30, hs: 100, bs: 20, kx: .4, box: [-130, 330, 0, 118], c: 4, sup: 1, chip: 1, keep: 1, fz: 10 }; if (o.y > 0 && o.y < 70 && !o.inv && o.st !== 'dodge') { o.y = 0; o.vy = 0; } }
   else if (p.mv === 'X' && m.mate) { if (p.hit || p.seq || t < MATE.slam || t > MATE.slam + 5) return; m = { d: 44, hs: 96, bs: 20, kx: 8, box: [-70, 340, 0, 74], c: 4, sup: 1, chip: 1, keep: 1, fz: 9 }; }
   else if (p.mv === 'X') {
@@ -839,7 +899,7 @@ function step(S, i0, i1, ev) {
     S.tm = ROUND_T; for (const p of S.p) { if (FREE[p.st] || p.st === 'rise') { p.hp = KIT[p.id].hp; } if (p.hp <= 0) p.hp = 1; } if (FREE[a.st]) { a.m = 100; a.dg = DODGE.max; } return;
   }
   if (live) {
-    if (S.tm > 0 && !(S.sm.some(q => q.u)) && !S.p.some(p => p.seq && (abducting(p) || caging(p) || blacking(p) || raging(p) || filming(p) || roaring(p) || rigging(p) || rooming(p) || chilling(p)))) S.tm--;
+    if (S.tm > 0 && !(S.sm.some(q => q.u)) && !S.p.some(p => p.seq && (abducting(p) || caging(p) || blacking(p) || raging(p) || filming(p) || roaring(p) || gooey(p) || rigging(p) || rooming(p) || chilling(p)))) S.tm--;
     const d0 = a.hp <= 0, d1 = b.hp <= 0;
     if (d0 || d1 || S.tm <= 0) {
       S.ph = 'ko'; S.pt = d0 || d1 ? 0 : 70; const pa = a.hp / KIT[a.id].hp, pb = b.hp / KIT[b.id].hp;
@@ -863,11 +923,12 @@ function maskedFrame(D, p, S) {
   if (S.ph === 'intro' && S.rd === 1 && S.pt < 84) { const A = animOf(D, 'ready'); return ['ready', Math.min(A.f.length - 1, S.pt / 84 * A.f.length | 0)]; }
   const strikeAt = (a, t, s, k, r, cyc) => { const A = animOf(D, a), N = A.f.length, h = A.hf ?? 0, e = A.he ?? h; if (t < s) return [a, h ? Math.min(h - 1, t * h / s | 0) : 0]; if (t < s + k) { const c = e - h + 1, u = t - s; return [a, h + (cyc ? (u / cyc | 0) % c : Math.min(c - 1, u * c / k | 0)), c > 1 || u < 3]; } const q = N - e - 1; return q > 0 ? [a, e + 1 + Math.min(q - 1, (t - s - k) * q / r | 0)] : [a, e]; };
   switch (p.st) {
-    case 'walk': return loop('walk'); case 'wback': { const A = animOf(D, 'walk'); return ['walk', A.f.length - 1 - (p.t / (A.sp + 1) | 0) % A.f.length]; }
+    case 'walk': return loop(p.su > 0 && D._an && D._an.run ? 'run' : 'walk'); case 'wback': { const A = animOf(D, 'walk'); return ['walk', A.f.length - 1 - (p.t / (A.sp + 1) | 0) % A.f.length]; }
     case 'crouch': return hold('crouch'); case 'land': case 'pre': return ['crouch', 0]; case 'air': return p.vy > 1 ? hold('up') : hold('down');
     case 'dash': return part('dash', p.t / 16); case 'back': return part('back', p.t / 19); case 'dodge': return part(p.dd > 0 ? 'dodge' : 'back', p.t / DODGE.end); case 'guard': case 'block': return hold('guard'); case 'cguard': case 'cblock': return hold('cguard');
     case 'hurt': case 'gut': case 'churt': return part(p.st, Math.min(.99, p.t / Math.max(1, p.stun)));
     case 'netted': return p.y > 20 ? part('fly', .5) : p.t < 9 ? part('fly', .99) : p.t < Math.min(38, p.stun * .5) ? part('lie', .99) : part('churt', .6);
+    case 'held': { const A = animOf(D, 'gut'); return ['gut', p.t % 14 < 5 || A.f.length < 2 ? 0 : 1]; }
     case 'hello': return part('win', .2 + Math.min(.7, p.t / 48)); case 'puppet': return loop('walk'); case 'float': return part('fly', 0); case 'caged': return part('hurt', .9); case 'fly': return part('fly', p.vy > 1 ? 0 : Math.min(.99, .5 + -p.vy / 20)); case 'lie': return hold('lie'); case 'rise': return part('rise', p.t / 18); case 'win': return loop('win');
     case 'atk': {
       if (p.mv === 'X') {
@@ -875,6 +936,7 @@ function maskedFrame(D, p, S) {
         if (m.shock) { const t = p.t, N = n('x'); return ['x', Math.min(N - 1, t < 16 ? 0 : t < 48 ? 1 : p.seq === 1 && t > 120 && t < 160 ? 2 : 3)]; }
         if (m.tantrum) { const t = p.t, k = p.seq !== 1 ? (t < TAN.yell - 4 ? 0 : 1) : t < 54 ? 1 : t < TAN.lift ? (TAN.toss.some(q => t >= q - 9 && t < q - 3) ? 6 : 5) : t < TAN.slam - 4 ? 2 : t < TAN.slam + 26 ? 3 : 4; return ['x', Math.min(n('x') - 1, k)]; }
         if (m.blackout) { const t = p.t, k = p.seq !== 1 ? (t < 16 ? 0 : t < BLK.rush ? 1 : t < BLK.grab ? 5 : 1) : t < BLK.cuts[0] - 6 ? 1 : t < BLK.stand ? 5 + (t >> 2 & 1) : t < BLK.punch - 2 ? 2 : t < BLK.punch + 22 ? 3 : 4; return ['x', Math.min(n('x') - 1, k)]; }
+        if (m.goo) { const t = p.t, k = t < 14 ? 0 : t < GOO.act - 2 ? 1 : p.seq !== 1 ? 2 : t < GOO.rise ? 2 : t < GOO.blow ? 3 : t < GOO.blow + 12 ? 4 : t < GOO.pop ? 5 : t < GOO.pop + 24 ? 2 : 6; return ['x', Math.min(n('x') - 1, k)]; }
         if (m.rig) { const t = p.t, k = p.seq !== 1 ? (t < RIG.cast - 2 ? 0 : t < RIG.cast + 26 ? 5 : 7) : t < RIG.build ? 6 : t < RIG.away ? ((t >> 2) & 1 ? 1 : 8) : t < RIG.run ? 9 : t < RIG.shoot - 2 ? 2 : t < RIG.goal + 22 ? 3 : t < RIG.goal + 34 ? 7 : 4; return ['x', Math.min(n('x') - 1, k)]; }
         if (m.room) { const t = p.t, k = p.seq === 0 || p.seq === 2 ? (t < ROOM.act ? 0 : t < ROOM.grab ? 1 : t < ROOM.grab + 10 ? 2 : t < ROOM.cut - 14 ? 5 : 6) : t < ROOM.walk - 6 ? 0 : t < ROOM.raise ? 1 : t < ROOM.swing - 2 ? 2 : t < ROOM.face ? 5 : t < ROOM.leap ? 2 : t < ROOM.chop ? 3 : t < ROOM.chop + 46 ? 4 : 6; return ['x', Math.min(n('x') - 1, k)]; }
         if (m.cold) { const t = p.t, k = p.seq === 0 || p.seq === 2 ? (t < COLD.act ? 0 : t < COLD.grab ? 8 : t < COLD.grab + 10 ? 2 : t < COLD.cut - 14 ? 3 : 7) : t < COLD.walk - 4 ? 0 : t < COLD.show ? 1 : t < COLD.cuts[0] - 3 ? 2 : t < COLD.start - 4 ? (COLD.cuts.some(q => t >= q - 2 && t < q + 8) ? 3 : 2) : t < COLD.rev ? 6 : t < COLD.chop - 1 ? 4 : t < COLD.chop + 48 ? 5 : 7; return ['x', Math.min(n('x') - 1, k)]; }
@@ -891,6 +953,7 @@ function maskedFrame(D, p, S) {
       const m = moveOf(p.id, p.mv), at = k => { const a = 's' + p.mv[1]; return [a, Math.min(n(a) - 1, k)]; }, t = p.t;
       if (m.needle) return at(t < NEEDLE.go ? 0 : t < m.s - 1 ? 1 : t < m.s + m.n + 7 ? 2 : t < m.s + m.n + 15 ? 3 : 4); if (m.snare) return at(t < 8 ? 0 : t < m.s ? 1 : t < m.s + 10 ? 2 : 3);
       if (m.wire) return at(t < m.s - 3 ? 0 : p.seq === 1 || (p.seq === 2 && t < m.s + m.n + 4) ? 2 : t >= m.s + m.n ? (p.seq === 1 && t < m.s + m.n + 7 ? 2 : 3) : 1); if (m.mist) return at(p.seq ? (t < MIST.go + 2 ? 2 : t < MIST.hit + 12 ? 3 : 4) : t < 7 ? 0 : 1);
+      if (m.hug) return at(t < m.s - 3 ? 0 : !p.seq ? 1 : p.seq === 1 ? ((t - m.s) % 14 < 9 ? 3 : 2) : p.seq === 3 ? 4 : 1); if (m.gum) return at(t < 9 ? 0 : t < 17 ? 1 : t < m.s ? 2 : 3); if (m.stiff) return at(p.seq === 1 || p.seq === 3 ? 7 : p.seq === 2 ? 8 : t < m.s - 4 ? (t >> 2) % 6 : 6);
       if (m.takraw) return at(t < m.s - 6 ? 0 : t < m.s + 9 ? 1 : 2); if (m.rod) return at(t < m.s - 3 ? 0 : p.seq === 1 ? 2 : p.seq === 3 ? 3 : p.seq === 2 && t > m.s + 3 ? 2 : 1); if (m.fix) return at(t < 9 ? 0 : t < m.s ? (t >> 2) & 1 : 2);
       if (m.shh) return at(t < 9 ? 0 : t < m.s - 1 ? 1 : t < m.s + 18 ? 2 : 3); if (m.ram) return at(t < m.s ? 0 : t < m.s + m.n && !p.hit ? 1 + (t >> 2) % 3 : 4); if (m.word) return at(t < 6 ? 3 : t < m.s + m.n + 11 ? p.seq : 3);
       if (m.mind) return at(t < 9 ? 0 : t < m.s + 2 ? 1 : t < m.s + 12 ? 2 : 3); if (m.tape) return at(t < 9 ? 0 : t < m.s - 2 ? 1 : t < m.s + 5 ? 2 : 3); if (m.decoy) return at(t < m.s - 4 ? 0 : t < m.s ? 1 : 2);
@@ -912,22 +975,25 @@ function maskedFrame(D, p, S) {
 // ---- computer opponent -----------------------------------------------------------
 function makeAI(level) { // 0 easy .. 3 boss
   const m = { keys: 0, wait: 0, chain: [] }, sk = [.18, .46, .74, .92][level], R = Math.random;
-  const BIT = [IN.S1, IN.S2, IN.S3], FAR = { shot: 1, bomb: 1, quake: 1, pawn: 1, sac: 1, steed: 1, copy: 1, scan: 1, trap: 1, bricks: 1, hurl: 1, takraw: 1, rod: 1, fix: 1, snare: 1, wire: 1 }, UP = { rise: 1, flip: 1, spin: 1 }, IN_ = { lunge: 1, knee: 1, roll: 1, tornado: 1, tele: 1, takes: 1, knight: 1, castle: 1, steed: 1, saucer: 1, flail: 1, ego: 1, copy: 1, blitz: 1, trap: 1, joke: 1, bricks: 1, hurl: 1, mind: 1, decoy: 1, shh: 1, boom: 1, word: 1, takraw: 1, rod: 1, fix: 1, slash: 1, needle: 1, snare: 1, saw: 1, wire: 1, mist: 1 };
+  const BIT = [IN.S1, IN.S2, IN.S3], FAR = { shot: 1, bomb: 1, quake: 1, pawn: 1, sac: 1, steed: 1, copy: 1, scan: 1, trap: 1, bricks: 1, hurl: 1, gum: 1, takraw: 1, rod: 1, fix: 1, snare: 1, wire: 1 }, UP = { rise: 1, flip: 1, spin: 1 }, IN_ = { lunge: 1, knee: 1, roll: 1, tornado: 1, tele: 1, takes: 1, knight: 1, castle: 1, steed: 1, saucer: 1, flail: 1, ego: 1, copy: 1, blitz: 1, trap: 1, joke: 1, bricks: 1, hurl: 1, mind: 1, decoy: 1, shh: 1, boom: 1, word: 1, hug: 1, gum: 1, stiff: 1, takraw: 1, rod: 1, fix: 1, slash: 1, needle: 1, snare: 1, saw: 1, wire: 1, mist: 1 };
   const skill = (k, set, p) => { const o = k.sk.map((q, i) => set[q] && !p['c' + i] && !p.mu ? BIT[i] | (q === 'word' ? [0, IN.D, p.d > 0 ? IN.R : IN.L][R() * 3 | 0] : q === 'needle' && R() < .4 ? IN.D : 0) : 0).filter(Boolean); return o.length ? o[R() * o.length | 0] : 0; };
-  const busy = { drink: 1, muse: 1, trade: 1, wall: 1, dare: 1, trap: 1, bricks: 1, mind: 1, rewind: 1, decoy: 1, word: 1, fix: 1, rod: 1, takraw: 1, snare: 1, mist: 1, wire: 1 };
+  const busy = { drink: 1, muse: 1, trade: 1, wall: 1, dare: 1, trap: 1, bricks: 1, mind: 1, rewind: 1, decoy: 1, word: 1, hug: 1, gum: 1, stiff: 1, fix: 1, rod: 1, takraw: 1, snare: 1, mist: 1, wire: 1 };
   return (S, me) => {
     if (S.ph !== 'fight') return 0;
     const p = S.p[me], fake = S.sm.find(q => q.k === 'decoy' && q.w !== me && !q.h); if (fake && m.fake !== fake.x) { m.fake = fake.x; m.fooled = R() < [.9, .7, .45, .25][level]; } const real = S.p[1 - me], o = fake && m.fooled && Math.abs(fake.x - p.x) < Math.abs(real.x - p.x) ? { ...real, x: fake.x, y: 0, st: 'idle' } : real, F = o.x > p.x ? IN.R : IN.L, B = F === IN.R ? IN.L : IN.R, gap = Math.abs(o.x - p.x), s = sc(p), K = KIT[p.id];
     if (m.chain.length) { const c = m.chain[0]; if (c.n-- <= 0) m.chain.shift(); return c.k; }
+    if (p.st === 'held') return S.f % [13, 9, 7, 6][level] === 0 ? IN.P : 0;
+    if (p.st === 'atk' && p.mv !== 'X' && moveOf(p.id, p.mv).stiff && !p.seq && p.t > 9 && o.st === 'atk' && gap < 170 && R() < sk * .16) return B;
+    if (o.st === 'atk' && o.mv !== 'X' && moveOf(o.id, o.mv).hug && !o.seq && gap < 210 && p.y <= 0 && FREE[p.st]) { if (!m.hug) { m.hug = 1; if (R() < sk * .5) { m.guard = 0; m.chain = R() < .6 ? [{ k: IN.U | B, n: 4 }, { k: 0, n: 16 }] : [{ k: B | IN.V, n: 2 }, { k: 0, n: 12 }]; return IN.U | B; } } } else m.hug = 0;
     const threat = (o.st === 'atk' && gap < 190 && o.t < 26) || (o.st === 'atk' && o.mv === 'X') || S.pr.some(q => q.w !== me && Math.abs(q.x - p.x) < 140 && (q.vx > 0) === (p.x > q.x));
     if (threat && !m.saw) { m.saw = 1; m.guard = !loose(p) && R() < sk * .85 ? 24 : 0; if (p.dg >= DODGE.cost && R() < sk * (loose(p) ? .7 : .32)) { m.guard = 0; const k = (R() < .55 ? F : B) | IN.V; m.chain = [{ k, n: 2 }, { k: 0, n: 10 }, { k: R() < .7 ? IN.P : IN.H, n: 1 }]; return k; } const u = skill(K, UP, p), z = Math.max(K.sk.indexOf('muse'), K.sk.indexOf('trade'), K.sk.indexOf('dare')); if (z >= 0 && !p['c' + z] && gap < 150 && o.st === 'atk' && o.t < 8 && R() < sk * .4) { m.guard = 0; m.chain = [{ k: BIT[z], n: 2 }, { k: 0, n: 20 }]; } if (u && o.y > 50 && gap < 90 && R() < sk * .6) { m.guard = 0; m.chain = [{ k: u, n: 2 }]; } } else if (!threat) m.saw = 0;
-    const bl = S.sm.find(q => q.k === 'ball' && Math.abs(q.x - p.x) < 128 && (q.vx > 0) === (p.x > q.x) && (q.w === me) === !!q.z); if (!bl) m.ball = 0; else if (!m.ball) { m.ball = 1; if (R() < sk * (bl.w === me ? .8 : .3) && (FREE[p.st])) { m.guard = 0; m.chain = [{ k: 0, n: 3 }, { k: IN.P, n: 1 }, { k: 0, n: 8 }]; return 0; } if (bl.w !== me && R() < sk * .7) m.guard = 22; }
+    const bl = S.sm.find(q => (q.k === 'ball' || q.k === 'gum') && Math.abs(q.x - p.x) < 128 && (q.vx > 0) === (p.x > q.x) && (q.w === me) === !!q.z); if (!bl) m.ball = 0; else if (!m.ball) { m.ball = 1; if (R() < sk * (bl.w === me ? .8 : .3) && (FREE[p.st])) { m.guard = 0; m.chain = [{ k: 0, n: 3 }, { k: IN.P, n: 1 }, { k: 0, n: 8 }]; return 0; } if (bl.w !== me && R() < sk * .7) m.guard = 22; }
     if (m.guard > 0) { m.guard--; return IN.B | (R() < .1 ? IN.D : 0); }
     if (p.st === 'atk' && p.hit === 1 && R() < sk * .55) { m.chain = [{ k: 0, n: 0 }, { k: [IN.P, IN.K, IN.H, p.m >= 100 ? IN.X : (z => busy[K.sk[z]] || p['c' + z] ? IN.H : BIT[z])(R() * 3 | 0)][R() * 4 | 0], n: 1 }]; return 0; }
     if ((o.st === 'guard' || o.st === 'block') && gap < 74 * s && R() < sk * .1) { m.chain = [{ k: IN.T, n: 1 }]; return 0; }
     if (m.wait-- > 0) return m.keys;
     m.wait = 5 + R() * (22 - sk * 14) | 0; const go = R(); m.keys = 0;
-    if (p.m >= 100 && (gap < 190 || K.ult === 'beam' || K.ult === 'volley' || K.ult === 'promo' || K.ult === 'room' || K.ult === 'cold' || ((K.ult === 'shock' || K.ult === 'abduct' || K.ult === 'cage' || K.ult === 'blackout' || K.ult === 'tantrum' || K.ult === 'unmask' || K.ult === 'noise' || K.ult === 'rig') && gap < 320)) && R() < sk * .5) { m.chain = [{ k: IN.X, n: 1 }]; return 0; }
+    if (p.m >= 100 && (gap < 190 || K.ult === 'beam' || K.ult === 'volley' || K.ult === 'promo' || K.ult === 'room' || K.ult === 'cold' || ((K.ult === 'shock' || K.ult === 'abduct' || K.ult === 'cage' || K.ult === 'blackout' || K.ult === 'tantrum' || K.ult === 'unmask' || K.ult === 'goo' || K.ult === 'noise' || K.ult === 'rig') && gap < 320)) && R() < sk * .5) { m.chain = [{ k: IN.X, n: 1 }]; return 0; }
     const dk = K.sk.indexOf('drink'); if (dk >= 0 && !p['c' + dk] && gap > 200 && p.uk < 2 && p.hp < K.hp * .72 && o.st !== 'atk' && R() < .3 + sk * .5) { m.chain = [{ k: BIT[dk], n: 1 }, { k: 0, n: 46 }]; return 0; }
     const rw = K.sk.indexOf('rewind'); if (rw >= 0 && !p['c' + rw] && p.h3 - p.hp > 70 && o.st !== 'atk' && R() < .25 + sk * .4) { m.chain = [{ k: BIT[rw], n: 1 }, { k: 0, n: 30 }]; return 0; }
     if (o.st === 'puppet' && gap < 110 && R() < sk) { m.chain = [{ k: 0, n: 0 }, { k: IN.H, n: 1 }, { k: 0, n: 14 }]; return 0; }
