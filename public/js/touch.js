@@ -16,6 +16,6 @@
   const keys = document.createElement('div'); keys.className = 'keys'; root.append(keys);
   const B = (label, i, cls, to = keys) => { const b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.className = cls; b.textContent = label; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('in'); if (i === 'esc') { fire('keydown', 'Escape'); fire('keyup', 'Escape'); } else press(b, i); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, () => { b.classList.remove('in'); if (i !== 'esc') lift(b); }); to.append(b); };
   B('1', 7, 'k1'); B('2', 8, 'k2'); B('3', 9, 'k3'); B('ไม้ตาย', 11, 'ult'); B('ทุ่ม', 10, 'thr'); B('หนัก', 6, 'hv'); B('เตะ', 5, 'kick'); B('กัน', 12, 'blk'); B('หลบ', 13, 'dash'); B('ตี', 4, 'hit'); B('พัก', 'esc', 'pause', root);
-  const show = () => { const on = GAME.scr === 'fight'; if (root.classList.contains('on') !== on) { root.classList.toggle('on', on); if (!on) { finger = null; for (const k of [...held.keys()]) lift(k); nub.style.transform = ''; } } };
+  const show = () => { const on = GAME.scr === 'fight' && !(GAME.M && GAME.M.rp); if (root.classList.contains('on') !== on) { root.classList.toggle('on', on); if (!on) { finger = null; for (const k of [...held.keys()]) lift(k); nub.style.transform = ''; } } };
   setInterval(show, 120); addEventListener('blur', () => { for (const k of [...held.keys()]) held.delete(k); }); document.addEventListener('gesturestart', e => e.preventDefault());
 })();

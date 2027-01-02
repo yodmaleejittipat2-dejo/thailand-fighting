@@ -19,7 +19,7 @@ class Rollback {
     if (this.frame - this.lastRem > this.max) { this.stall++; return false; }
     // the computer that runs ahead waits a frame now and then so both stay level
     if (--this.skip <= 0 && this.frame > 20 && (this.frame - this.rf) - this.radv >= 3) { this.skip = 12; return false; }
-    this.stall = 0; this.loc[this.frame + this.delay] = raw; this.run(this.frame); this.frame++;
+    this.stall = 0; this.loc[this.frame + this.delay] = raw & MASK; this.run(this.frame); this.frame++;
     this.sum(); return true;
   }
   sum() { const F = Math.floor(Math.min(this.lastRem, this.frame - 1) / 60) * 60; if (F > 0 && !(F in this.sums) && this.saved[F]) { this.sums[F] = checksum(this.saved[F]); this.cf = F; } }
